@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GoXny 的个人网址导航，收录编程开发、学习资源、在线工具、镜像下载和游戏娱乐网站。">
+  <title>网址导航 · GoXny Nav</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/butterfly.svg">
+  <script>
+    if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+    try {
+      const preference = localStorage.getItem('goxny-nav-theme');
+      if (preference === 'light' || preference === 'dark') {
+        document.documentElement.dataset.theme = preference;
+        document.documentElement.dataset.manual = '';
+      }
+    } catch { /* 禁用本地存储时仍可使用系统主题。 */ }
+  </script>
+  <link rel="stylesheet" href="./css/nav.css">
+  <script type="module" src="./js/app.mjs"></script>
+</head>
+<body>
+  <div id="rail">
+    <aside id="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="./" aria-label="GoXny Nav 首页">
+          <img src="./assets/butterfly.svg" alt="" width="41" height="36">GoXny <span>Nav</span>
+        </a>
+        <button id="dismiss" class="icon-button" aria-label="关闭分类目录" autofocus>
+          <svg aria-hidden="true"><use href="./assets/ui.svg#close"/></svg>
+        </button>
+      </div>
+      <nav aria-label="网址导航">
+        <div class="primary">
+          <button class="jump" data-target="top" aria-current="location">
+            <svg aria-hidden="true"><use href="./assets/ui.svg#grid"/></svg>全部网址
+          </button>
+          <button class="jump" data-target="favorites" hidden>
+            <svg aria-hidden="true"><use href="./assets/ui.svg#star"/></svg>常用收藏
+          </button>
+        </div>
+        <p class="directory-label">分类目录</p>
+        <div id="directory"></div>
+      </nav>
+      <a class="return-blog" href="https://goxny.top/">
+        <svg aria-hidden="true"><use href="./assets/ui.svg#globe"/></svg>返回博客
+        <svg class="arrow" aria-hidden="true"><use href="./assets/ui.svg#arrow"/></svg>
+      </a>
+    </aside>
+  </div>
+  <dialog id="drawer" aria-label="分类目录"></dialog>
+
+  <main id="top" tabindex="-1">
+    <header class="hero">
+      <div class="mobile-bar">
+        <button id="menu" class="icon-button" aria-label="打开分类目录" aria-haspopup="dialog" aria-controls="drawer">
+          <svg aria-hidden="true"><use href="./assets/ui.svg#menu"/></svg>
+        </button>
+        <a class="brand" href="./" aria-label="GoXny Nav 首页">
+          <img src="./assets/butterfly.svg" alt="" width="30" height="26">GoXny <span>Nav</span>
+        </a>
+      </div>
+      <button id="theme" class="icon-button" aria-label="切换到深色模式">
+        <svg aria-hidden="true"><use href="./assets/ui.svg#moon"/></svg>
+      </button>
+      <h1 class="sr-only">网址导航</h1>
+      <form class="search" role="search" autocomplete="off">
+        <div class="search-field">
+          <label for="query" id="local-icon" aria-hidden="true">
+            <svg><use href="./assets/ui.svg#search"/></svg>
+          </label>
+          <input id="query" type="search" placeholder="搜索网站或分类" aria-label="搜索网站、描述或分类" aria-keyshortcuts="/" enterkeyhint="search" spellcheck="false" disabled>
+          <kbd aria-hidden="true">/</kbd>
+          <button type="button" id="clear" class="icon-button" aria-label="清除输入" hidden>
+            <svg aria-hidden="true"><use href="./assets/ui.svg#close"/></svg>
+          </button>
+          <button type="submit" id="bing-submit" class="icon-button" aria-label="用 Bing 搜索" title="在新标签页用 Bing 搜索" hidden disabled>
+            <svg aria-hidden="true"><use href="./assets/ui.svg#search"/></svg>
+          </button>
+        </div>
+        <div class="scope" role="group" aria-label="搜索范围">
+          <button type="button" id="local" aria-pressed="true">站内</button>
+          <button type="button" id="bing" aria-pressed="false">Bing</button>
+        </div>
+      </form>
+    </header>
+    <div class="content">
+      <p id="notice" role="status" hidden></p>
+      <div id="results" aria-busy="true"></div>
+      <div id="message" class="message" role="status">
+        <p id="message-text">正在加载网址…</p>
+        <button id="action" hidden></button>
+      </div>
+      <p id="count" class="sr-only" role="status"></p>
+      <noscript>请启用 JavaScript 以读取网址清单。</noscript>
+    </div>
+    <button id="back" class="icon-button" aria-label="返回顶部" hidden>
+      <svg aria-hidden="true"><use href="./assets/ui.svg#up"/></svg>
+    </button>
+  </main>
+</body>
+</html>

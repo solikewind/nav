@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="44" height="44" rx="12" fill="#e0f6fb" />
+<text x="24.2" y="28" fill="#00a5ca" font-size="19" font-weight="900" text-anchor="middle" font-family="Avenir Next,Arial,sans-serif" font-style="italic" letter-spacing="-1.8">GO</text>
+<path d="M3.7,18 L11.4,18" stroke-width="1.5" stroke="#00a5ca" fill="none" />
+<path d="M2.5,21.5 L9,21.5" stroke-width="1.5" stroke="#00a5ca" fill="none" />
+<path d="M5.5,25 L9.5,25" stroke-width="1.5" stroke="#00a5ca" fill="none" />
+</svg>
