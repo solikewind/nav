@@ -85,7 +85,8 @@ li li > ul { margin-left: 19px; }
 li li li .jump { font-size: 14.5px; font-weight: 430; }
 .return-blog { flex: none; margin-bottom: 25px; position: relative; }
 .return-blog::before { content: ''; position: absolute; top: -16px; inset-inline: 13px; height: 1px; background: var(--line); }
-.return-blog .arrow { margin-left: auto; }
+#admin-link { flex: none; margin-bottom: 18px; }
+#admin-link .arrow, .return-blog .arrow { margin-left: auto; }
 #drawer { width: min(86vw, 315px); height: 100%; max-height: none; padding: 0; border: 0; color: inherit; background: var(--panel); }
 #drawer::backdrop { background: #0a273365; }
 html:has(dialog[open]) { overflow: hidden; }

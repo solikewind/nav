@@ -14,6 +14,14 @@ let useBing = false;
 let catalog;
 let tree;
 
+// 上线验收后只配置管理站根地址。未配置时，首页不向 Worker 发送请求。
+const adminLink = $('#admin-link');
+const adminOrigin = adminLink?.dataset.adminOrigin ?? '';
+if (/^https:\/\/goxny-nav-admin\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.workers\.dev$/.test(adminOrigin)) {
+  adminLink.href = adminOrigin + '/';
+  adminLink.hidden = false;
+}
+
 function message(text, action, handler) {
   $('#message').hidden = !text;
   $('#message-text').textContent = text ?? '';

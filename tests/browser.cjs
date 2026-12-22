@@ -251,6 +251,31 @@ async function check(browser, url) {
   await search.fill('样例');
   await page.locator('.card.cover img').waitFor();
   await noOverflow();
+  await page.setViewportSize({width:1440,height:936});
+  // 只在配置过正式 Worker 根地址后才提供入口；手机复用同一侧栏。
+  const link = page.locator('#admin-link');
+  const html = await readFile(path.join(root, 'index.html'), 'utf8');
+  for (const [address, enabled] of [
+    ['', false], ['http://goxny-nav-admin.demo.workers.dev', false],
+    ['https://goxny-nav-admin.demo.workers.dev.example.org', false],
+    ['https://goxny-nav-admin.demo.workers.dev', true],
+  ]) {
+    await page.route(url, route => route.fulfill({contentType:'text/html; charset=utf-8',
+      body:html.replace(/data-admin-origin="[^"]*"/, 'data-admin-origin="'+address+'"')}), {times:1});
+    await page.goto(url);
+    await page.locator('#results[aria-busy="false"]').waitFor();
+    assert.equal(await link.isVisible(), enabled, '管理入口: '+address);
+    if (enabled) {
+      assert.equal(await link.evaluate(a=>a.href), address+'/');
+      await page.setViewportSize({width:320,height:640});
+      await button('打开分类目录').click();
+      await page.getByRole('link',{name:'管理',exact:true}).waitFor();
+      assert.equal(await page.locator('.return-blog').getAttribute('href'),'https://goxny.top/');
+      await noOverflow();
+      await page.keyboard.press('Escape');
+    }
+  }
+  console.log('✓ 首页管理入口按配置显示，手机目录保留返回博客');
   assert.deepEqual(errors, []);
   console.log('✓ 无效 JSON、重试、空清单、变更刷新、长文本、失效图标、非法地址');
 }

@@ -60,6 +60,6 @@ await page.getByText('example.org',{exact:true}).first().waitFor();
 
 ### 4. 交付与发布检查
 
-- [ ] `index.html`、`js/app.mjs` 加入默认隐藏的管理入口；README 写明真实地址、权限、凭据放置、预览和回退顺序。
-- [ ] `node --test && node tests/browser.cjs && node tests/admin-browser.cjs`、`npm --prefix admin run check`、`git diff --check`。检查两端截图、无模拟后门、无原清单变化，提交 `docs: 说明管理入口和部署步骤`。
+- [x] `index.html`、`js/app.mjs` 加入默认隐藏的管理入口；README 写明真实地址、权限、凭据放置、预览和回退顺序。
+- [x] `node --test && node tests/browser.cjs && node tests/admin-browser.cjs`、`npm --prefix admin run check`、`git diff --check`。检查两端截图、无模拟后门、无原清单变化，提交 `docs: 说明管理入口和部署步骤`。
 - [ ] 真实部署是单独的用户操作：由站主在服务控制台完成授权，获准后再测试跨设备刷新和回退，不使用真实仓库做开发测试。
