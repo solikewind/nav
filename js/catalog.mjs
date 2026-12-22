@@ -1,7 +1,7 @@
 const text = value => typeof value === 'string' ? value.trim() : '';
-const imageFile = /^[\p{L}\p{N}_-][\p{L}\p{N}_. -]*\.(?:svg|png|webp|jpe?g|ico|gif|avif)$/iu;
+export const imageFile = /^[\p{L}\p{N}_-][\p{L}\p{N}_. -]*\.(?:svg|png|webp|jpe?g|ico|gif|avif)$/iu;
 
-function readSite(input) {
+export function readSite(input) {
   const name = text(input?.name);
   const url = text(input?.url);
   if (!name || !/^https?:\/\/[^/\s\\]/i.test(url) || /[\s\\]/.test(url)) return null;
@@ -15,13 +15,32 @@ function readSite(input) {
   if (!address.hostname || address.username || address.password) return null;
 
   const icon = text(input.icon);
+  const cover = text(input.cover);
   return {
     name,
     url: address.href,
     hostname: address.hostname,
     desc: text(input.desc),
     icon: imageFile.test(icon) ? icon : '',
+    cover: imageFile.test(cover) ? cover : '',
+    layout: layoutOf(input),
     pin: Number.isSafeInteger(input.pin) && input.pin > 0 ? input.pin : null,
+  };
+}
+
+function layoutOf(item) {
+  return ['icon', 'cover'].includes(item.layout) ? item.layout : undefined;
+}
+
+// 父分类可以在子分类之后出现，也可以没有直属网址。
+export function layoutResolver(records) {
+  const defaults = new Map(records.filter(layoutOf).map(g => [JSON.stringify(g.path), g.layout]));
+  return path => {
+    for (let i = path.length; i; i--) {
+      const layout = defaults.get(JSON.stringify(path.slice(0, i)));
+      if (layout) return layout;
+    }
+    return 'icon';
   };
 }
 
@@ -49,11 +68,19 @@ export function buildCatalog(records) {
       group.sites.push(site);
       if (site.pin) pins.push(site);
     }
-    if (group.sites.length) byPath.set(key, group);
+    if (layoutOf(record)) group.layout = record.layout;
+    byPath.set(key, group);
   }
 
+  const all = [...byPath.values()];
+  const resolve = layoutResolver(all);
+  const groups = all.filter(group => group.sites.length);
+  for (const {path, sites} of groups) {
+    const layout = resolve(path);
+    for (const site of sites) site.layout ??= layout;
+  }
   pins.sort((a, b) => a.pin - b.pin);
-  return { groups: [...byPath.values()], pins, skipped };
+  return { groups, pins, skipped };
 }
 
 export function searchGroups(groups, query) {

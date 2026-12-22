@@ -78,13 +78,27 @@ function siteLink(site, compact) {
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.title = `${site.name} · ${site.hostname}`;
-  if (site.icon) {
+  function showIcon() {
+    if (!site.icon) return;
     const image = element('img');
     image.alt = '';
     image.addEventListener('error', () => image.remove(), {once: true});
     image.src = `./icons/${site.icon}`;
-    link.append(image);
+    link.prepend(image);
   }
+  if (!compact && site.layout === 'cover' && site.cover) {
+    link.classList.add('cover');
+    const image = element('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.addEventListener('error', () => {
+      image.remove();
+      link.classList.remove('cover');
+      showIcon();
+    }, {once: true});
+    image.src = `./covers/${site.cover}`;
+    link.append(image);
+  } else showIcon();
   const copy = element('span', 'copy');
   copy.append(element('span', 'site-name', site.name));
   if (!compact && site.desc) copy.append(element('span', 'description', site.desc));

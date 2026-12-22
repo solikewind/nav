@@ -18,8 +18,8 @@
 
 ### 1. 兼容原清单、图片混排及编辑模型
 
-- [ ] 在 `tests/editor.test.mjs` 测试父级继承、单站覆盖、空分类、同名冲突和移动子树。`node --test tests/editor.test.mjs` 应先失败。
-- [ ] 修改 `js/catalog.mjs`、`js/view.mjs`、`css/nav.css`，解析完整层级再搜索，图片出错依次回退。新增 `js/editor.mjs` 保留可编辑原始字段，对不认识的字段直接报错。
+- [x] 在 `tests/editor.test.mjs` 测试父级继承、单站覆盖、空分类、同名冲突和移动子树。`node --test tests/editor.test.mjs` 应先失败。
+- [x] 修改 `js/catalog.mjs`、`js/view.mjs`、`css/nav.css`，解析完整层级再搜索，图片出错依次回退。新增 `js/editor.mjs` 保留可编辑原始字段，对不认识的字段直接报错。
 
 ```js
 const {groups}=buildCatalog([{path:['工具'],layout:'cover',sites:[]},
@@ -27,7 +27,7 @@ const {groups}=buildCatalog([{path:['工具'],layout:'cover',sites:[]},
 assert.equal(searchGroups(groups,'Go')[0].sites[0].layout,'cover');
 ```
 
-- [ ] `node --test` 和 `node tests/browser.cjs` 保持原有六项及浏览器基线通过，提交 `feat: 支持分类与网站卡片样式和无损编辑`。
+- [x] `node --test` 和 `node tests/browser.cjs` 保持原有六项及浏览器基线通过，提交 `feat: 支持分类与网站卡片样式和无损编辑`。
 
 ### 2. 登录和原子发布
 

@@ -224,3 +224,10 @@ h2 + .cards { margin-top: 20px; }
   .card { transition: none; }
   .card:hover { transform: none; }
 }
+
+/* 混排时不能把只有图标的卡片拉到封面高度。 */
+.cards:has(.cover) { align-items: start; }
+.card.cover { display: block; padding: 0; overflow: hidden; }
+.card.cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0; background: var(--soft); }
+.card.cover .copy { padding: 14px 36px 16px 16px; }
+.card.cover svg { top: auto; bottom: 19px; }

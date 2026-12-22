@@ -239,6 +239,18 @@ async function check(browser, url) {
   await button('打开分类目录').click();
   await noOverflow();
   await page.keyboard.press('Escape');
+  body = JSON.stringify([{path:['图'],layout:'cover',sites:[
+    {name:'样例',url:'https://example.org/',cover:'test.png',pin:1,icon:'go.svg'},
+    {name:'失败回退',url:'https://example.org/',cover:'missing.webp',icon:'go.svg'}
+  ]}]);
+  await page.route('**/covers/test.png',route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDvC0AAAAABJRU5ErkJggg==','base64')}));
+  await page.reload();
+  await page.locator('.card.cover img').first().waitFor();
+  await page.locator('.card:not(.cover) img[src$="go.svg"]').waitFor();
+  assert.equal(await page.locator('.shortcut img').getAttribute('src'),'./icons/go.svg');
+  await search.fill('样例');
+  await page.locator('.card.cover img').waitFor();
+  await noOverflow();
   assert.deepEqual(errors, []);
   console.log('✓ 无效 JSON、重试、空清单、变更刷新、长文本、失效图标、非法地址');
 }
