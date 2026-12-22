@@ -36,11 +36,11 @@
 
 点击分类名跳到对应分组，箭头只展开或收起目录。右上角可切换外观。
 
-## 首次发布
+## 发布与域名
 
-1. 将站点文件放到 `SoLikeWind/nav` 的 `main` 分支根目录。如果使用压缩包，请先解压，再上传其中的文件和目录。`index.html` 必须在仓库根目录，不要多嵌套一层 `nav`。
-2. 进入仓库的 **Settings → Pages → Build and deployment**，选择 **Deploy from a branch**，选 `main` 和 `/(root)`，保存。不需要另设自定义域名或修改博客仓库。
-3. 部署成功后点击 Pages 给出的访问地址，确认 `/nav/` 下能加载分类和图标。个人站点域名保持现有配置时，目标入口为 `https://goxny.top/nav/`。此项目不改动原博客的顶部菜单。
+- 导航入口：[https://nav.goxny.top/](https://nav.goxny.top/)。博客仍在 [https://goxny.top/](https://goxny.top/)，由另一个仓库发布。
+- `solikewind/nav` 的 **Settings → Pages** 使用 **Deploy from a branch**，来源为 `main` 的 `/(root)`。更新站点时保留根目录的 [CNAME](CNAME) 文件，内容仅为 `nav.goxny.top`。
+- DNS 中的 `nav` 记录为 `CNAME`，目标是 `solikewind.github.io`。Pages 的 **Custom domain** 为 `nav.goxny.top`，启用 **Enforce HTTPS**。日常增删网址无需修改这些设置。
 
 运行需要 `index.html`、`assets/`、`css/`、`js/`、`data/` 和 `icons/`；仓库根目录的 `.nojekyll` 用于直接发布静态文件。无需上传 `tests/` 和 `docs/` 才能运行。
 
