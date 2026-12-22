@@ -1,6 +1,13 @@
 import {imageSize} from 'image-size';
 import {sizes, batchLimit, imageName, references} from '../../js/photos.mjs';
 
+// 不用 Uint8Array.from(字符串, 映射函数) 逐字创建中间数组，避免整批图片耗尽 CPU。
+export function decodeBytes(binary) {
+  const bytes = new Uint8Array(binary.length);
+  for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  return bytes;
+}
+
 export async function prepareMedia(records, files, images) {
   const needed = {};
   for (const kind of Object.keys(sizes)) {
@@ -18,7 +25,7 @@ export async function prepareMedia(records, files, images) {
     try {
       const binary = atob(data);
       if (btoa(binary) !== data) throw Error();
-      bytes = Uint8Array.from(binary, c=>c.charCodeAt(0));
+      bytes = decodeBytes(binary);
       info = imageSize(bytes);
     } catch { throw Error('图片格式不正确'); }
     total += bytes.length;

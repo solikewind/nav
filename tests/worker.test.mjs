@@ -69,10 +69,12 @@ function fixture(t) {
   return api;
 }
 
-function png(size) {
+function png(size,noise=false) {
   function u32(n) {const b=Buffer.alloc(4);b.writeUInt32BE(n);return b;}
   function chunk(type,data){const part=Buffer.concat([Buffer.from(type),data]);return Buffer.concat([u32(data.length),part,u32(crc32(part))]);}
-  return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([u32(size),u32(size),Buffer.from([8,2,0,0,0])])),chunk('IDAT',deflateSync(Buffer.alloc(size*(size*3+1)))),chunk('IEND',Buffer.alloc(0))]);
+  const pixels=Buffer.alloc(size*(size*3+1));
+  if(noise) for(let y=0;y<size;y++)randomBytes(size*3).copy(pixels,y*(size*3+1)+1);
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([u32(size),u32(size),Buffer.from([8,2,0,0,0])])),chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]);
 }
 
 test('匿名、回调状态错误和非站主均不能读取或提交',async t=>{
@@ -134,4 +136,44 @@ test('错误图片、越界路径、丢字段、无变化与过期基线不会�
   assert.equal(a.commits.length,0);
   a.oid=base;a.race=true;
   assert.equal((await a.post(ok)).status,409);
+});
+
+test('取消已有图片引用只更新清单，保留 GitHub 已发布的文件',async t=>{
+  const a=fixture(t);const {records}=await a.login();
+  delete records[0].sites[0].icon;
+  assert.equal((await a.post({oid:base,records,images:[]})).status,200);
+  const changes=a.commits[0].fileChanges;
+  assert.equal(changes.deletions,undefined);
+  assert.deepEqual(changes.additions.map(f=>f.path),['data/navigation.json']);
+});
+
+test('对象字段顺序改变不触发提交，网址列表的顺序才有意义',async t=>{
+  const a=fixture(t);await a.login();
+  const site={icon:'go.svg',url:'https://go.dev/',name:'Go'};
+  const res=await a.post({oid:base,records:[{path:['文档'],sites:[site]}],images:[]});
+  assert.deepEqual(await res.json(),{oid:base,unchanged:true});
+  assert.equal(a.commits.length,0);
+});
+
+test('单张均合法但新增图片总量超过 1 MiB 时整批拒绝，不分拆提交',async t=>{
+  const a=fixture(t);await a.login();
+  const bytes=Array.from({length:22},()=>png(128,true));
+  assert.ok(bytes.every(b=>b.length<=65536));
+  assert.ok(bytes.reduce((n,b)=>n+b.length,0)>1024*1024);
+  const sites=bytes.map((b,i)=>({name:`图标${i}`,url:`https://example.org/${i}`,icon:createHash('sha256').update(b).digest('hex')+'.png'}));
+  const images=bytes.map(b=>({kind:'icon',data:b.toString('base64')}));
+  const res=await a.post({oid:base,records:[{path:['文档'],sites}],images});
+  assert.equal(res.status,422);
+  assert.match((await res.json()).error,/分批/);
+  assert.equal(a.commits.length,0);
+});
+
+test('会话到两小时后不可查看或发布',async t=>{
+  const now=Date.now();
+  t.mock.timers.enable({apis:['Date'],now});
+  const a=fixture(t);await a.login();
+  t.mock.timers.setTime(now+7200*1000);
+  assert.equal((await a.call('/api/snapshot',{headers:{cookie:a.cookie}})).status,401);
+  assert.equal((await a.post({oid:base,records:changed,images:[]})).status,401);
+  assert.equal(a.commits.length,0);
 });

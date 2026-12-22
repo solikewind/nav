@@ -4,6 +4,7 @@ export const key = path => JSON.stringify(path);
 export const inside = (path, parent) => parent.every((part, i) => part === path[i]);
 export const groupAt = (groups, path) => groups.find(g => key(g.path) === key(path));
 const validText = s => typeof s === 'string' && s.trim().length > 0;
+const siteFields = ['name','url','desc','icon','cover','layout','pin'];
 function fields(obj, allowed, where) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw Error(`${where} 格式错误`);
   for (const k of Object.keys(obj)) if (!allowed.includes(k)) throw Error(`${where} 含未识别字段：${k}`);
@@ -26,14 +27,17 @@ export function normalize(records) {
     if (row.layout) group.layout = row.layout;
     for (const [n, site] of row.sites.entries()) {
       const label = `${name} 第 ${n+1} 项`;
-      fields(site, ['name','url','desc','icon','cover','layout','pin'], label);
+      fields(site, siteFields, label);
       if (!readSite(site)) throw Error(`${label} 需要名称和有效的 HTTP(S) 网址`);
       if ('desc' in site && typeof site.desc !== 'string') throw Error(`${label} 描述无效`);
       if ('pin' in site && (!Number.isSafeInteger(site.pin) || site.pin < 1)) throw Error(`${label} 置顶顺序无效`);
       for (const k of ['icon','cover']) {
         if (k in site && (typeof site[k] !== 'string' || !imageFile.test(site[k]))) throw Error(`${label} 图片名无效`);
       }
-      group.sites.push({...site});
+      // 固定对象字段顺序，避免只因编辑器重建对象就产生差异。数组顺序不变。
+      const entry = {};
+      for (const field of siteFields) if (Object.hasOwn(site,field)) entry[field]=site[field];
+      group.sites.push(entry);
     }
     groups.set(key(path), group);
   }

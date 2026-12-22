@@ -37,3 +37,48 @@ test('移动、重命名与排序操作覆盖整棵树，拒绝重名、超深�
  assert.equal(difference(list,next).length,2);
  assert.equal(difference(list,normalize(list)).length,0);
 });
+
+test('同组双端编辑需选择，跨组独立修改按远端排序合并',async()=>{
+ const {mergeDraft}=await import('../admin/site/drafts.mjs');
+ const first=[root,sub];
+ const mine=[{...root,sites:[link]},{...sub,sites:[]}];
+ const other=[sub,{...root,sites:[{...link,name:'另一个'}]}];
+ const check=mergeDraft(first,mine,other);
+ assert.equal(check.conflicts.length,1);
+ assert.deepEqual(check.records[0].sites,[]);
+ assert.equal(check.records[1].sites[0].name,'另一个');
+ const chosen=mergeDraft(first,mine,other,new Set([JSON.stringify(root.path)]));
+ assert.equal(chosen.records[1].sites[0].name,'Go');
+});
+
+test('有网站或子分类时不能删除，删除空叶子仍保留其隐式上级',()=>{
+ const leaf={path:['工具','文档','空目录'],sites:[]};
+ assert.throws(()=>changeCategory([sub],sub.path,null),/请先移走/);
+ assert.throws(()=>changeCategory([leaf],sub.path,null),/请先移走/);
+ const groups=changeCategory([leaf],leaf.path,null);
+ assert.deepEqual(groups,[{path:sub.path,sites:[]}]);
+ assert.deepEqual(changeCategory([root],root.path,null),[]);
+});
+
+test('删除与修改同组产生冲突，明确选本机后才删除；两侧删除不复活分组',async()=>{
+ const {mergeDraft}=await import('../admin/site/drafts.mjs');
+ const edited={...sub,sites:[link]};
+ const result=mergeDraft([root,sub],[root],[root,edited]);
+ assert.equal(result.conflicts.length,1);
+ assert.deepEqual(result.records,[root,edited]);
+ const chosen=new Set([JSON.stringify(sub.path)]);
+ assert.deepEqual(mergeDraft([root,sub],[root],[root,edited],chosen).records,[root]);
+ assert.deepEqual(mergeDraft([sub],[],[]),{records:[],conflicts:[],localOrder:false});
+});
+
+test('只有本机重排时保留该顺序，不因远端更新了描述而丢失排序',async()=>{
+ const {mergeDraft}=await import('../admin/site/drafts.mjs');
+ const one={path:['一'],sites:[link]}, two={path:['二'],sites:[]},three={path:['三'],sites:[]};
+ const edited={...one,sites:[{...link,desc:'手机修改'}]};
+ const base=[one,two,three], mine=[two,one,three];
+ const result=mergeDraft(base,mine,[edited,two,three]);
+ assert.deepEqual(result.records,[two,edited,three]);
+ assert.equal(result.localOrder,true);
+ assert.deepEqual(mergeDraft(base,mine,[edited,two,three],new Set(),false).records,[edited,two,three]);
+ assert.deepEqual(mergeDraft(base,mine,[three,two,edited]).records,[three,two,edited]);
+});

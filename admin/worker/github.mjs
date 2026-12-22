@@ -1,7 +1,7 @@
 import {normalize} from '../../js/editor.mjs';
 import {imageFile} from '../../js/catalog.mjs';
 import {sizes} from '../../js/photos.mjs';
-import {prepareMedia} from './media.mjs';
+import {decodeBytes,prepareMedia} from './media.mjs';
 
 const repository = 'solikewind/nav';
 const repo = '/repos/' + repository;
@@ -51,7 +51,7 @@ export async function snapshot(token, expected) {
   const raw = await api(token,`${repo}/git/blobs/${nav.sha}`);
   let records;
   try {
-    const data = Uint8Array.from(atob(raw.content),c=>c.charCodeAt(0));
+    const data = decodeBytes(atob(raw.content));
     records = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
   } catch { throw invalid('仓库清单不是有效的 UTF-8 JSON，未做更改'); }
   const files = {};

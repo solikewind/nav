@@ -44,18 +44,19 @@ assert.equal(input.fileChanges.additions[0].path,'data/navigation.json');
 
 ### 3. 可视化管理与本地草稿
 
-- [ ] 用 `tests/admin-browser.cjs` 启动仅回环的测试服务，验证登录和编辑界面缺失；之后桌面与手机共用实际界面，替换 API。测试用法：
+- [x] 用 `tests/admin-browser.cjs` 启动仅回环的测试服务，验证登录和编辑界面缺失；之后桌面与手机共用实际界面，替换 API。测试用法：
 
 ```js
 await page.getByRole('button',{name:'添加网站',exact:true}).click();
 await page.getByLabel('网站地址').fill('https://example.org/');
 await page.getByRole('button',{name:'保存到草稿'}).click();
+await page.locator('#pending').waitFor();
 await page.reload();
 await page.getByText('example.org',{exact:true}).first().waitFor();
 ```
 
-- [ ] 在 `admin/site/` 增加 `index.html`、`ui.css`、`app.mjs`、`images.mjs`、`drafts.mjs`，表单编辑网站和三级分类，支持拖拽与按钮排序、筛选、裁剪与图片库。草稿保存原始快照及新图片；先看差异再发布；冲突保留两侧内容供人工合并。
-- [ ] `admin/build.mjs` 只复制前端和共享资源，`admin/wrangler.jsonc` 同源提供 API 与静态资源。`node admin/build.mjs && node tests/admin-browser.cjs` 验证两端编辑、恢复、冲突和提交结果。提交 `feat: 加入双端管理页和本地配图草稿`。
+- [x] 在 `admin/site/` 增加 `index.html`、`ui.css`、`app.mjs`、`images.mjs`、`drafts.mjs`，表单编辑网站和三级分类，支持拖拽与按钮排序、筛选、裁剪与图片库。草稿保存原始快照及新图片；先看差异再发布；冲突保留两侧内容供人工合并。
+- [x] `admin/build.mjs` 只复制前端和共享资源，`admin/wrangler.jsonc` 同源提供 API 与静态资源。`node admin/build.mjs && node tests/admin-browser.cjs` 验证两端编辑、恢复、冲突和提交结果。提交 `feat: 加入双端管理页和本地配图草稿`。
 
 ### 4. 交付与发布检查
 

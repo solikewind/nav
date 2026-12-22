@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>网址管理 · GoXny Nav</title>
+  <link rel="icon" href="/assets/butterfly.svg">
+  <link rel="stylesheet" href="/ui.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <section id="gate">
+    <div class="welcome">
+      <div class="brand"><img src="/assets/butterfly.svg" alt="">GoXny <span>Nav</span></div>
+      <h1>网址管理</h1><p id="intro">正在读取导航清单…</p>
+      <a id="login" class="primary" href="/auth/login" hidden>使用 GitHub 登录</a>
+      <button id="retry" hidden>重新加载</button><a class="link" href="https://nav.goxny.top/">返回导航</a>
+    </div>
+  </section>
+  <div id="workspace" hidden>
+    <button id="shade" aria-label="收起侧栏" hidden></button>
+    <aside id="sidebar">
+      <div class="brand"><img src="/assets/butterfly.svg" alt="">GoXny <span>Nav</span><button data-icon="close" aria-label="关闭分类目录" id="hide-menu"></button></div>
+      <nav aria-label="管理目录">
+        <div id="filters"></div>
+        <div class="side-head">分类目录<button aria-label="添加分类" title="添加分类" id="new-category">＋</button></div>
+        <div id="categories"></div>
+        <a class="log-link" href="https://github.com/solikewind/nav/commits/main/data/navigation.json" target="_blank" rel="noopener noreferrer" data-icon="arrow">发布记录</a>
+      </nav>
+      <div class="bottom"><a href="https://nav.goxny.top/">← 返回导航</a><button id="logout">退出登录</button></div>
+    </aside>
+    <main>
+      <header><button id="menu" aria-label="打开分类目录" data-icon="menu"></button>
+        <label class="search"><span data-icon="search"></span><input type="search" id="search" aria-label="搜索网站或分类" placeholder="搜索网站或分类"><kbd>/</kbd></label>
+      </header>
+      <div class="content">
+        <div class="toolbar"><div><h1 id="title">网址管理</h1><small id="count"></small></div>
+          <div class="actions"><button id="add"><span aria-hidden="true">＋</span>添加网站</button><button id="publish" class="primary"><span aria-hidden="true">↑</span>发布更改</button></div>
+        </div>
+        <div id="pending" hidden><strong>本机草稿</strong><span id="changes"></span><button id="undo">撤销</button><button id="discard">丢弃草稿</button></div>
+        <p id="notice" role="status" hidden></p>
+        <div id="cards"></div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="editor" aria-labelledby="edit-title">
+    <form id="site-form">
+      <div class="dialog-head"><h2 id="edit-title">编辑网站</h2><button type="button" data-close data-icon="close" aria-label="关闭编辑"></button></div>
+      <div class="fields">
+        <div class="pair"><label>网站名称<input id="site-name" placeholder="默认使用域名" maxlength="160"></label>
+          <label>所属分类<select id="site-path" required></select></label></div>
+        <label>网站地址<input id="url" type="url" inputmode="url" required placeholder="https://" autocomplete="off" spellcheck="false"></label>
+        <div id="duplicate" hidden></div>
+        <label>网站描述<input id="desc" maxlength="500" placeholder="选填，简单介绍一下这个网站"></label>
+        <section class="section"><h3>卡片样式</h3>
+          <div class="segment" id="style"><button type="button" data-layout="">跟随分类</button><button type="button" data-layout="icon">小图标</button><button type="button" data-layout="cover">大图封面</button></div>
+        </section>
+        <section class="photos">
+          <div class="between"><h3 id="image-title">网站图标</h3><small id="ratio"></small></div>
+          <div id="photo" hidden><img id="current" alt="当前配图"><button type="button" id="replace">更换图片</button></div>
+          <div id="drop" tabindex="0" role="button" aria-label="选择或粘贴图片">
+            <span id="drop-label">拖入、点击选图或粘贴截图</span><small>PNG、JPEG、WebP · 最大 12 MiB · 自动压缩</small>
+          </div>
+          <input type="file" id="pick" accept="image/png,image/jpeg,image/webp" hidden>
+          <div class="photo-actions"><button type="button" id="library">从图片库选</button><button type="button" id="other-photo"></button><button type="button" id="remove-pic">移除图片</button></div>
+        </section>
+        <label class="toggle"><span data-icon="star"></span>加入常用收藏<input id="pin" type="checkbox" role="switch"></label>
+        <div id="site-actions" class="row"><button type="button" id="up">上移</button><button type="button" id="down">下移</button><button type="button" class="danger" id="remove">删除网站</button></div>
+        <p role="alert" class="error"></p>
+      </div>
+      <footer><button type="button" data-close>取消</button><button class="primary">保存到草稿</button></footer>
+    </form>
+  </dialog>
+  <dialog id="crop" aria-labelledby="crop-title">
+    <div class="dialog-head"><h2 id="crop-title">裁剪图片</h2><button data-close data-icon="close" aria-label="取消裁剪"></button></div>
+    <div class="fields"><canvas aria-label="拖动调整构图"></canvas><label>缩放<input type="range" id="zoom" min="1" max="5" step="0.01" value="1"></label><small>拖动图片调整位置，或用方向键微调。</small><p role="alert" class="error"></p></div>
+    <footer><button data-close>取消</button><button class="primary" id="apply-image">使用图片</button></footer>
+  </dialog>
+  <dialog id="gallery" aria-labelledby="gallery-title"><div class="dialog-head"><h2 id="gallery-title">图片库</h2><button data-close data-icon="close" aria-label="关闭图片库"></button></div><div id="gallery-items" class="fields"></div></dialog>
+  <dialog id="category" aria-labelledby="category-title">
+    <form id="category-form"><div class="dialog-head"><h2 id="category-title">添加分类</h2><button type="button" data-close data-icon="close" aria-label="关闭分类编辑"></button></div>
+      <div class="fields"><label>分类名称<input id="category-name" required maxlength="80" autofocus></label><label>上级分类<select id="parent"></select></label>
+        <label>默认卡片样式<select id="default-layout"><option value="">跟随上级</option><option value="icon">小图标</option><option value="cover">大图封面</option></select></label>
+        <div id="category-actions" class="row"><button type="button" id="cat-up">上移</button><button type="button" id="cat-down">下移</button><button type="button" class="danger" id="cat-delete">删除分类</button></div>
+        <p role="alert" class="error"></p>
+      </div><footer><button type="button" data-close>取消</button><button class="primary">保存分类</button></footer>
+    </form>
+  </dialog>
+  <dialog id="review" aria-labelledby="review-title">
+    <div class="dialog-head"><h2 id="review-title">发布前确认</h2><button data-close data-icon="close" aria-label="关闭预览"></button></div>
+    <div class="fields"><div id="summary"></div><div id="diff"></div><p class="error" role="alert"></p></div>
+    <footer><button data-close>取消</button><button id="confirm" class="primary">确认发布</button></footer>
+  </dialog>
+</body>
+</html>
