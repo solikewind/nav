@@ -31,8 +31,8 @@ assert.equal(searchGroups(groups,'Go')[0].sites[0].layout,'cover');
 
 ### 2. 登录和原子发布
 
-- [ ] 在 `tests/worker.test.mjs` 通过 Worker 的 `fetch(request, env)` 从授权重定向测到快照、发布与退出；替换 GitHub 网络，先运行 `node --test tests/worker.test.mjs`，验证新接口缺失。
-- [ ] 在 `admin/worker/{index,auth,github,media}.mjs` 分开路由、PKCE 和加密会话、仓库读写、图片检查。`GET /api/snapshot` 返回 `{oid,records,files,csrf}`。`POST /api/publish` 传 `{oid,records,images}`；成功返回 `{oid,url}`，冲突返回 409。锁定依赖在 `admin/package.json` 和锁文件，忽略本机配置和构建输出。
+- [x] 在 `tests/worker.test.mjs` 通过 Worker 的 `fetch(request, env)` 从授权重定向测到快照、发布与退出；替换 GitHub 网络，先运行 `node --test tests/worker.test.mjs`，验证新接口缺失。
+- [x] 在 `admin/worker/{index,auth,github,media}.mjs` 分开路由、PKCE 和加密会话、仓库读写、图片检查。`GET /api/snapshot` 返回 `{oid,records,files,csrf}`。`POST /api/publish` 传 `{oid,records,images}`；成功返回 `{oid,url}`，冲突返回 409。锁定依赖在 `admin/package.json` 和锁文件，忽略本机配置和构建输出。
 
 ```js
 const input={branch:{repositoryNameWithOwner:'solikewind/nav',branchName:'main'},
@@ -40,7 +40,7 @@ const input={branch:{repositoryNameWithOwner:'solikewind/nav',branchName:'main'}
 assert.equal(input.fileChanges.additions[0].path,'data/navigation.json');
 ```
 
-- [ ] `node --test` 覆盖拒绝非站主、失效回调、错误 Origin、超限图片和错误基线，确认失败不创建提交。提交 `feat: 由 Worker 限权登录并校验 GitHub 发布`。
+- [x] `node --test` 覆盖拒绝非站主、失效回调、错误 Origin、超限图片和错误基线，确认失败不创建提交。提交 `feat: 由 Worker 限权登录并校验 GitHub 发布`。
 
 ### 3. 可视化管理与本地草稿
 
