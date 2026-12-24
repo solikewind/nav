@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {randomBytes, createHash} from 'node:crypto';
 import {deflateSync, crc32} from 'node:zlib';
 import worker from '../admin/worker/index.mjs';
@@ -13,6 +14,7 @@ function fixture(t) {
   const api={owner:108873081,oid:base,records:initial,commits:[],revoked:false};
   const path='/repos/solikewind/nav';
   t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    assert.equal(opts.redirect,'error','GitHub 授权和 API 请求不能自动跟随重定向');
     const u=new URL(url);
     const headers=new Headers(opts.headers);
     if(u.href==='https://github.com/login/oauth/access_token'){
@@ -76,6 +78,15 @@ function png(size,noise=false) {
   if(noise) for(let y=0;y<size;y++)randomBytes(size*3).copy(pixels,y*(size*3+1)+1);
   return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([u32(size),u32(size),Buffer.from([8,2,0,0,0])])),chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]);
 }
+
+test('Worker 部署配置支持 GitHub 请求使用 redirect: error',()=>{
+  // Node 的 fetch 默认支持该模式，但旧兼容日期的 Workers 会在发出请求前抛错。
+  const config=JSON.parse(readFileSync(new URL('../admin/wrangler.jsonc',import.meta.url),'utf8'));
+  const flags=config.compatibility_flags ?? [];
+  assert.ok(!flags.includes('no_fetch_redirect_error'));
+  assert.ok(config.compatibility_date>='2026-12-22' || flags.includes('fetch_redirect_error'),
+    '当前兼容日期需要开启 fetch_redirect_error');
+});
 
 test('匿名、回调状态错误和非站主均不能读取或提交',async t=>{
   const a=fixture(t);
