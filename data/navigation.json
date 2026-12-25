@@ -1,182 +1,639 @@
 [
   {
-    "path": ["编程开发", "Go 语言", "官方文档"],
+    "path": [
+      "工作"
+    ],
     "sites": [
-      {"name": "Go 官网", "url": "https://go.dev/", "desc": "语言文档、教程与版本下载", "icon": "go.svg", "pin": 2},
-      {"name": "Go Packages", "url": "https://pkg.go.dev/", "desc": "搜索 Go 包和 API 文档", "icon": "package.svg"},
-      {"name": "Go Playground", "url": "https://go.dev/play/", "desc": "在线编写和运行 Go 代码", "icon": "play.svg"}
+      {
+        "name": "gitlab",
+        "url": "https://gitlab.duxiaoman-int.com"
+      },
+      {
+        "name": "流水线",
+        "url": "https://z.duxiaoman-int.com/pipeline/#/home"
+      },
+      {
+        "name": "dxm测试环境",
+        "url": "https://cloud-test.duxiaoman-int.com/operate-audit/auditOperateSearch"
+      }
     ]
   },
   {
-    "path": ["编程开发", "Go 语言", "开源项目"],
+    "path": [
+      "工作",
+      "dxm"
+    ],
+    "sites": []
+  },
+  {
+    "path": [
+      "编程开发",
+      "Go 语言",
+      "官方文档"
+    ],
     "sites": [
-      {"name": "goldmark", "url": "https://github.com/yuin/goldmark", "desc": "用 Go 编写的 Markdown 解析器"},
-      {"name": "Gin", "url": "https://gin-gonic.com/", "desc": "轻量高性能的 Go Web 框架", "icon": "gin.svg"},
-      {"name": "go-zero", "url": "https://go-zero.dev/", "desc": "Go 微服务开发框架", "icon": "zero.svg"},
-      {"name": "Awesome Go", "url": "https://github.com/avelino/awesome-go", "desc": "按用途查找 Go 包、框架和工具", "icon": "github.svg"},
-      {"name": "Kratos", "url": "https://go-kratos.dev/zh-cn/docs/", "desc": "Go 微服务框架中文文档", "icon": "package.svg"}
+      {
+        "name": "Go 官网",
+        "url": "https://go.dev/",
+        "desc": "语言文档、教程与版本下载",
+        "icon": "go.svg",
+        "pin": 2
+      },
+      {
+        "name": "Go Packages",
+        "url": "https://pkg.go.dev/",
+        "desc": "搜索 Go 包和 API 文档",
+        "icon": "package.svg"
+      },
+      {
+        "name": "Go Playground",
+        "url": "https://go.dev/play/",
+        "desc": "在线编写和运行 Go 代码",
+        "icon": "play.svg"
+      }
     ]
   },
   {
-    "path": ["编程开发", "Go 语言", "规范与手册"],
+    "path": [
+      "编程开发",
+      "Go 语言",
+      "开源项目"
+    ],
     "sites": [
-      {"name": "DevDocs · Go", "url": "https://devdocs.io/go/", "desc": "按包名和符号查阅 Go 文档", "icon": "go.svg"},
-      {"name": "Go 语言规范 · 中文版", "url": "https://go-lang.org.cn/ref/spec", "desc": "语法、类型、表达式与声明", "icon": "book.svg"},
-      {"name": "Go 语言规范 · BitBili", "url": "https://bitbili.net/golang_spec.html", "desc": "Go 编程语言规范的另一份中译本"},
-      {"name": "net/url · ParseQuery", "url": "https://pkg.go.dev/net/url#example-ParseQuery", "desc": "Go 标准库解析 URL 查询参数示例", "icon": "package.svg"}
+      {
+        "name": "goldmark",
+        "url": "https://github.com/yuin/goldmark",
+        "desc": "用 Go 编写的 Markdown 解析器",
+        "icon": "1abb57e03ea1c8fd1c4b80d080e970516f1e6c598e00087a260796b743bff439.webp"
+      },
+      {
+        "name": "Gin",
+        "url": "https://gin-gonic.com/",
+        "desc": "轻量高性能的 Go Web 框架",
+        "icon": "gin.svg"
+      },
+      {
+        "name": "go-zero",
+        "url": "https://go-zero.dev/",
+        "desc": "Go 微服务开发框架",
+        "icon": "zero.svg"
+      },
+      {
+        "name": "Awesome Go",
+        "url": "https://github.com/avelino/awesome-go",
+        "desc": "按用途查找 Go 包、框架和工具",
+        "icon": "github.svg"
+      },
+      {
+        "name": "Kratos",
+        "url": "https://go-kratos.dev/zh-cn/docs/",
+        "desc": "Go 微服务框架中文文档",
+        "icon": "package.svg"
+      }
     ]
   },
   {
-    "path": ["编程开发", "Go 语言", "教程与书籍"],
+    "path": [
+      "编程开发",
+      "Go 语言",
+      "规范与手册"
+    ],
     "sites": [
-      {"name": "Go 语言之旅", "url": "https://tour.go-zh.org/welcome/1", "desc": "通过交互练习学习 Go 语法", "icon": "play.svg"},
-      {"name": "Go 入门教程", "url": "https://go.mosong.cc/tutorial/intro.html", "desc": "从介绍章节开始学习 Go", "icon": "go.svg"},
-      {"name": "Go 语言高级编程", "url": "https://chai2010.cn/advanced-go-programming-book", "desc": "在线阅读《Go 语言高级编程》", "icon": "book.svg"},
-      {"name": "Go 设计实现内幕", "url": "https://www.hitzhangjie.pro/go-internals/docs/preface/", "desc": "从前言进入 Go 底层原理与实现", "icon": "book.svg"},
-      {"name": "Go Web Examples", "url": "https://gowebexamples.golang.ac.cn/http-server/", "desc": "用 Go 编写 HTTP 服务器", "icon": "globe.svg"},
-      {"name": "IncludeHelp · Go", "url": "https://www.includehelp.com/golang/print-hello-world.aspx", "desc": "打印 Hello World 的 Go 示例", "icon": "terminal.svg"}
+      {
+        "name": "DevDocs · Go",
+        "url": "https://devdocs.io/go/",
+        "desc": "按包名和符号查阅 Go 文档",
+        "icon": "go.svg"
+      },
+      {
+        "name": "Go 语言规范 · 中文版",
+        "url": "https://go-lang.org.cn/ref/spec",
+        "desc": "语法、类型、表达式与声明",
+        "icon": "book.svg"
+      },
+      {
+        "name": "Go 语言规范 · BitBili",
+        "url": "https://bitbili.net/golang_spec.html",
+        "desc": "Go 编程语言规范的另一份中译本"
+      },
+      {
+        "name": "net/url · ParseQuery",
+        "url": "https://pkg.go.dev/net/url#example-ParseQuery",
+        "desc": "Go 标准库解析 URL 查询参数示例",
+        "icon": "package.svg"
+      }
     ]
   },
   {
-    "path": ["编程开发", "Go 语言", "导航与社区"],
+    "path": [
+      "编程开发",
+      "Go 语言",
+      "教程与书籍"
+    ],
     "sites": [
-      {"name": "GoFunc", "url": "https://gofunc.cn/", "desc": "Go 开发资源导航", "icon": "globe.svg"},
-      {"name": "Go 语言中文网", "url": "https://studygolang.com/", "desc": "Go 中文社区、文章与问答", "icon": "go.svg"},
-      {"name": "Go 网址导航", "url": "https://hao.studygolang.com/", "desc": "Go 语言中文网的导航页"},
-      {"name": "Go 学习网站合集", "url": "https://www.xue8nav.com/1774.html", "desc": "学吧导航整理的 15 个学习网站"},
-      {"name": "Ent 批量更新字段", "url": "https://bbs.itying.com/topic/676cdfa55b798701ddf7589d", "desc": "entgo 批量更新问题讨论", "icon": "database.svg"}
+      {
+        "name": "Go 语言之旅",
+        "url": "https://tour.go-zh.org/welcome/1",
+        "desc": "通过交互练习学习 Go 语法",
+        "icon": "play.svg"
+      },
+      {
+        "name": "Go 入门教程",
+        "url": "https://go.mosong.cc/tutorial/intro.html",
+        "desc": "从介绍章节开始学习 Go",
+        "icon": "go.svg"
+      },
+      {
+        "name": "Go 语言高级编程",
+        "url": "https://chai2010.cn/advanced-go-programming-book",
+        "desc": "在线阅读《Go 语言高级编程》",
+        "icon": "book.svg"
+      },
+      {
+        "name": "Go 设计实现内幕",
+        "url": "https://www.hitzhangjie.pro/go-internals/docs/preface/",
+        "desc": "从前言进入 Go 底层原理与实现",
+        "icon": "book.svg"
+      },
+      {
+        "name": "Go Web Examples",
+        "url": "https://gowebexamples.golang.ac.cn/http-server/",
+        "desc": "用 Go 编写 HTTP 服务器",
+        "icon": "globe.svg"
+      },
+      {
+        "name": "IncludeHelp · Go",
+        "url": "https://www.includehelp.com/golang/print-hello-world.aspx",
+        "desc": "打印 Hello World 的 Go 示例",
+        "icon": "terminal.svg"
+      }
     ]
   },
   {
-    "path": ["编程开发", "开发工具"],
+    "path": [
+      "编程开发",
+      "Go 语言",
+      "导航与社区"
+    ],
     "sites": [
-      {"name": "GitHub", "url": "https://github.com/", "desc": "代码托管与开源协作", "icon": "github.svg", "pin": 1},
-      {"name": "drawDB", "url": "https://www.drawdb.app/editor", "desc": "可视化设计数据库表结构", "icon": "database.svg", "pin": 4},
-      {"name": "GNU Make", "url": "https://www.gnu.org/software/make/", "desc": "管理项目构建与编译任务", "icon": "terminal.svg"}
+      {
+        "name": "GoFunc",
+        "url": "https://gofunc.cn/",
+        "desc": "Go 开发资源导航",
+        "icon": "globe.svg"
+      },
+      {
+        "name": "Go 语言中文网",
+        "url": "https://studygolang.com/",
+        "desc": "Go 中文社区、文章与问答",
+        "icon": "go.svg"
+      },
+      {
+        "name": "Go 网址导航",
+        "url": "https://hao.studygolang.com/",
+        "desc": "Go 语言中文网的导航页"
+      },
+      {
+        "name": "Go 学习网站合集",
+        "url": "https://www.xue8nav.com/1774.html",
+        "desc": "学吧导航整理的 15 个学习网站"
+      },
+      {
+        "name": "Ent 批量更新字段",
+        "url": "https://bbs.itying.com/topic/676cdfa55b798701ddf7589d",
+        "desc": "entgo 批量更新问题讨论",
+        "icon": "database.svg"
+      }
     ]
   },
   {
-    "path": ["编程开发", "前端开发"],
+    "path": [
+      "编程开发",
+      "开发工具"
+    ],
     "sites": [
-      {"name": "React 中文文档", "url": "https://zh-hans.react.dev/", "desc": "React 教程与 API 参考", "icon": "book.svg"},
-      {"name": "W3School · JavaScript", "url": "https://www.w3school.com.cn/jsref/index.asp", "desc": "JavaScript 和 HTML DOM 参考手册"},
-      {"name": "Learn JavaScript", "url": "https://learnjavascript.online/app.html?id=1444", "desc": "字符访问在线练习", "icon": "play.svg"},
-      {"name": "Flutter 实战", "url": "https://book.flutterchina.club/", "desc": "《Flutter 实战》第二版在线阅读", "icon": "book.svg"}
+      {
+        "name": "GitHub",
+        "url": "https://github.com/",
+        "desc": "代码托管与开源协作",
+        "icon": "github.svg",
+        "pin": 1
+      },
+      {
+        "name": "drawDB",
+        "url": "https://www.drawdb.app/editor",
+        "desc": "可视化设计数据库表结构",
+        "icon": "database.svg",
+        "pin": 4
+      },
+      {
+        "name": "GNU Make",
+        "url": "https://www.gnu.org/software/make/",
+        "desc": "管理项目构建与编译任务",
+        "icon": "terminal.svg"
+      }
     ]
   },
   {
-    "path": ["编程开发", "Protobuf 与 SDK"],
+    "path": [
+      "编程开发",
+      "前端开发"
+    ],
     "sites": [
-      {"name": "Protocol Buffers v30.0", "url": "https://github.com/protocolbuffers/protobuf/releases/tag/v30.0", "desc": "Protobuf 编译器 protoc 下载", "icon": "download.svg"},
-      {"name": "Protovalidate", "url": "https://protovalidate.com/about/", "desc": "为 Protobuf 消息定义校验规则", "icon": "package.svg"},
-      {"name": "IAM 项目 Go SDK", "url": "https://learn.lianglianglee.com/%e4%b8%93%e6%a0%8f/Go%20%e8%af%ad%e8%a8%80%e9%a1%b9%e7%9b%ae%e5%bc%80%e5%8f%91%e5%ae%9e%e6%88%98/34%20SDK%20%e8%ae%be%e8%ae%a1%ef%bc%88%e4%b8%8b%ef%bc%89%ef%bc%9aIAM%e9%a1%b9%e7%9b%aeGo%20SDK%e8%ae%be%e8%ae%a1%e5%92%8c%e5%ae%9e%e7%8e%b0.md", "desc": "Go 语言项目开发实战 · SDK 设计与实现", "icon": "go.svg"},
-      {"name": "京东物流开放平台", "url": "https://open.jdl.com/#/devSupport/53392", "desc": "物流接口开发支持与接入文档"},
-      {"name": "观远数据 · OAuth 2.0", "url": "https://docs.guandata.com/product/bi/566167986377850880", "desc": "授权码模式接口文档", "icon": "book.svg"}
+      {
+        "name": "React 中文文档",
+        "url": "https://zh-hans.react.dev/",
+        "desc": "React 教程与 API 参考",
+        "icon": "book.svg"
+      },
+      {
+        "name": "W3School · JavaScript",
+        "url": "https://www.w3school.com.cn/jsref/index.asp",
+        "desc": "JavaScript 和 HTML DOM 参考手册"
+      },
+      {
+        "name": "Learn JavaScript",
+        "url": "https://learnjavascript.online/app.html?id=1444",
+        "desc": "字符访问在线练习",
+        "icon": "play.svg"
+      },
+      {
+        "name": "Flutter 实战",
+        "url": "https://book.flutterchina.club/",
+        "desc": "《Flutter 实战》第二版在线阅读",
+        "icon": "book.svg"
+      }
     ]
   },
   {
-    "path": ["编程开发", "SQL 与数据库"],
+    "path": [
+      "编程开发",
+      "Protobuf 与 SDK"
+    ],
     "sites": [
-      {"name": "PostgreSQL 17", "url": "http://www.postgres.cn/docs/17/tutorial.html", "desc": "PostgreSQL 中文入门教程", "icon": "database.svg"},
-      {"name": "drawDB 源码", "url": "https://github.com/drawdb-io/drawdb", "desc": "数据库设计工具的 GitHub 仓库", "icon": "github.svg"},
-      {"name": "light-reading-cloud", "url": "https://github.com/Zealon159/light-reading-cloud", "desc": "阅读项目源码与数据库设计参考", "icon": "github.svg"}
+      {
+        "name": "Protocol Buffers v30.0",
+        "url": "https://github.com/protocolbuffers/protobuf/releases/tag/v30.0",
+        "desc": "Protobuf 编译器 protoc 下载",
+        "icon": "download.svg"
+      },
+      {
+        "name": "Protovalidate",
+        "url": "https://protovalidate.com/about/",
+        "desc": "为 Protobuf 消息定义校验规则",
+        "icon": "package.svg"
+      },
+      {
+        "name": "IAM 项目 Go SDK",
+        "url": "https://learn.lianglianglee.com/%e4%b8%93%e6%a0%8f/Go%20%e8%af%ad%e8%a8%80%e9%a1%b9%e7%9b%ae%e5%bc%80%e5%8f%91%e5%ae%9e%e6%88%98/34%20SDK%20%e8%ae%be%e8%ae%a1%ef%bc%88%e4%b8%8b%ef%bc%89%ef%bc%9aIAM%e9%a1%b9%e7%9b%aeGo%20SDK%e8%ae%be%e8%ae%a1%e5%92%8c%e5%ae%9e%e7%8e%b0.md",
+        "desc": "Go 语言项目开发实战 · SDK 设计与实现",
+        "icon": "go.svg"
+      },
+      {
+        "name": "京东物流开放平台",
+        "url": "https://open.jdl.com/#/devSupport/53392",
+        "desc": "物流接口开发支持与接入文档"
+      },
+      {
+        "name": "观远数据 · OAuth 2.0",
+        "url": "https://docs.guandata.com/product/bi/566167986377850880",
+        "desc": "授权码模式接口文档",
+        "icon": "book.svg"
+      }
     ]
   },
   {
-    "path": ["学习资源", "技术教程"],
+    "path": [
+      "编程开发",
+      "SQL 与数据库"
+    ],
     "sites": [
-      {"name": "小林 coding", "url": "https://xiaolincoding.com/", "desc": "图解网络、操作系统和数据库", "icon": "xiaolin.svg", "pin": 3},
-      {"name": "鸟哥的 Linux 私房菜", "url": "https://linux.vbird.org/", "desc": "Linux 基础与系统管理", "icon": "terminal.svg"},
-      {"name": "Go by Example", "url": "https://gobyexample.com/", "desc": "用短小示例学习 Go", "icon": "go.svg"},
-      {"name": "鸟哥 · Linux 基础篇", "url": "https://vbird.org.cn/linux_basic/centos7/0110whatislinux.php", "desc": "直接阅读「Linux 是什么」章节", "icon": "terminal.svg"}
+      {
+        "name": "PostgreSQL 17",
+        "url": "http://www.postgres.cn/docs/17/tutorial.html",
+        "desc": "PostgreSQL 中文入门教程",
+        "icon": "database.svg"
+      },
+      {
+        "name": "drawDB 源码",
+        "url": "https://github.com/drawdb-io/drawdb",
+        "desc": "数据库设计工具的 GitHub 仓库",
+        "icon": "github.svg"
+      },
+      {
+        "name": "light-reading-cloud",
+        "url": "https://github.com/Zealon159/light-reading-cloud",
+        "desc": "阅读项目源码与数据库设计参考",
+        "icon": "github.svg"
+      }
     ]
   },
   {
-    "path": ["学习资源", "参考手册"],
+    "path": [
+      "学习资源",
+      "技术教程"
+    ],
     "sites": [
-      {"name": "MDN Web Docs", "url": "https://developer.mozilla.org/zh-CN/", "desc": "Web 开发文档和示例", "icon": "book.svg"},
-      {"name": "Redis 命令", "url": "https://redis.io/docs/latest/commands/", "desc": "命令参数、返回值与用法", "icon": "redis.svg"},
-      {"name": "MySQL 手册", "url": "https://dev.mysql.com/doc/", "desc": "按版本查阅 MySQL 文档", "icon": "database.svg"}
+      {
+        "name": "小林 coding",
+        "url": "https://xiaolincoding.com/",
+        "desc": "图解网络、操作系统和数据库",
+        "icon": "xiaolin.svg",
+        "pin": 3
+      },
+      {
+        "name": "鸟哥的 Linux 私房菜",
+        "url": "https://linux.vbird.org/",
+        "desc": "Linux 基础与系统管理",
+        "icon": "terminal.svg"
+      },
+      {
+        "name": "Go by Example",
+        "url": "https://gobyexample.com/",
+        "desc": "用短小示例学习 Go",
+        "icon": "go.svg"
+      },
+      {
+        "name": "鸟哥 · Linux 基础篇",
+        "url": "https://vbird.org.cn/linux_basic/centos7/0110whatislinux.php",
+        "desc": "直接阅读「Linux 是什么」章节",
+        "icon": "terminal.svg"
+      }
     ]
   },
   {
-    "path": ["学习资源", "408 数据结构与算法"],
+    "path": [
+      "学习资源",
+      "参考手册"
+    ],
     "sites": [
-      {"name": "Hello 算法", "url": "https://www.hello-algo.com/chapter_hello_algo/", "desc": "图解数据结构与算法入门", "icon": "book.svg"},
-      {"name": "VisuAlgo", "url": "https://visualgo.net/en", "desc": "用动画观察数据结构与算法的执行过程", "icon": "diagram.svg"}
+      {
+        "name": "MDN Web Docs",
+        "url": "https://developer.mozilla.org/zh-CN/",
+        "desc": "Web 开发文档和示例",
+        "icon": "book.svg"
+      },
+      {
+        "name": "Redis 命令",
+        "url": "https://redis.io/docs/latest/commands/",
+        "desc": "命令参数、返回值与用法",
+        "icon": "redis.svg"
+      },
+      {
+        "name": "MySQL 手册",
+        "url": "https://dev.mysql.com/doc/",
+        "desc": "按版本查阅 MySQL 文档",
+        "icon": "database.svg"
+      }
     ]
   },
   {
-    "path": ["学习资源", "博客搭建"],
+    "path": [
+      "学习资源",
+      "408 数据结构与算法"
+    ],
     "sites": [
-      {"name": "Butterfly", "url": "https://butterfly.js.org/", "desc": "Hexo 蝴蝶主题与配置文档", "icon": "globe.svg"},
-      {"name": "Hugo 博客美化", "url": "https://stilig.me/posts/beautify-hugo/", "desc": "Hugo 图像设置与外观调整"},
-      {"name": "Congo", "url": "https://jpanther.github.io/congo", "desc": "Hugo Congo 主题文档", "icon": "book.svg"},
-      {"name": "Hugo Stack 教程", "url": "https://blog.eimoon.com/p/learn-hugo-blog-building-from-beginner-to-advanced/", "desc": "从搭建 Hugo 博客到配置 Stack 主题"}
+      {
+        "name": "Hello 算法",
+        "url": "https://www.hello-algo.com/chapter_hello_algo/",
+        "desc": "图解数据结构与算法入门",
+        "icon": "book.svg"
+      },
+      {
+        "name": "VisuAlgo",
+        "url": "https://visualgo.net/en",
+        "desc": "用动画观察数据结构与算法的执行过程",
+        "icon": "diagram.svg"
+      }
     ]
   },
   {
-    "path": ["学习资源", "导航与交流"],
+    "path": [
+      "学习资源",
+      "博客搭建"
+    ],
     "sites": [
-      {"name": "学吧导航", "url": "https://www.xue8nav.com/#term-46", "desc": "学习网站和课程资源导航", "icon": "globe.svg"},
-      {"name": "LINUX DO", "url": "https://linux.do/c/welfare/36", "desc": "论坛的福利羊毛板块"},
-      {"name": "TXTmix · Maybe Finance", "url": "https://txtmix.com/posts/tech/we-promise-sure-maybe-finance-community-fork/", "desc": "关于社区分支 Sure 的技术分享"}
+      {
+        "name": "Butterfly",
+        "url": "https://butterfly.js.org/",
+        "desc": "Hexo 蝴蝶主题与配置文档",
+        "icon": "globe.svg"
+      },
+      {
+        "name": "Hugo 博客美化",
+        "url": "https://stilig.me/posts/beautify-hugo/",
+        "desc": "Hugo 图像设置与外观调整"
+      },
+      {
+        "name": "Congo",
+        "url": "https://jpanther.github.io/congo",
+        "desc": "Hugo Congo 主题文档",
+        "icon": "book.svg"
+      },
+      {
+        "name": "Hugo Stack 教程",
+        "url": "https://blog.eimoon.com/p/learn-hugo-blog-building-from-beginner-to-advanced/",
+        "desc": "从搭建 Hugo 博客到配置 Stack 主题"
+      }
     ]
   },
   {
-    "path": ["在线工具"],
+    "path": [
+      "学习资源",
+      "导航与交流"
+    ],
     "sites": [
-      {"name": "Mermaid Live", "url": "https://mermaid.live/", "desc": "绘制流程图和时序图", "icon": "diagram.svg"},
-      {"name": "regex101", "url": "https://regex101.com/", "desc": "调试和解释正则表达式"},
-      {"name": "Can I use", "url": "https://caniuse.com/", "desc": "查询浏览器对 Web 特性的支持", "icon": "globe.svg"}
+      {
+        "name": "学吧导航",
+        "url": "https://www.xue8nav.com/#term-46",
+        "desc": "学习网站和课程资源导航",
+        "icon": "globe.svg"
+      },
+      {
+        "name": "LINUX DO",
+        "url": "https://linux.do/c/welfare/36",
+        "desc": "论坛的福利羊毛板块"
+      },
+      {
+        "name": "TXTmix · Maybe Finance",
+        "url": "https://txtmix.com/posts/tech/we-promise-sure-maybe-finance-community-fork/",
+        "desc": "关于社区分支 Sure 的技术分享"
+      }
     ]
   },
   {
-    "path": ["在线工具", "AI 助手"],
+    "path": [
+      "在线工具"
+    ],
     "sites": [
-      {"name": "Microsoft Copilot", "url": "https://copilot.microsoft.com/chats/", "desc": "微软 AI 对话助手"},
-      {"name": "Gemini", "url": "https://gemini.google.com/app", "desc": "Google AI 对话助手"},
-      {"name": "千问", "url": "https://www.qianwen.com/chat", "desc": "通义千问 Qianwen 对话入口"}
+      {
+        "name": "Mermaid Live",
+        "url": "https://mermaid.live/",
+        "desc": "绘制流程图和时序图",
+        "icon": "diagram.svg"
+      },
+      {
+        "name": "regex101",
+        "url": "https://regex101.com/",
+        "desc": "调试和解释正则表达式"
+      },
+      {
+        "name": "Can I use",
+        "url": "https://caniuse.com/",
+        "desc": "查询浏览器对 Web 特性的支持",
+        "icon": "globe.svg"
+      }
     ]
   },
   {
-    "path": ["镜像下载"],
+    "path": [
+      "在线工具",
+      "AI 助手"
+    ],
     "sites": [
-      {"name": "清华镜像", "url": "https://mirrors.tuna.tsinghua.edu.cn/", "desc": "清华大学开源软件镜像站", "icon": "tuna.svg", "pin": 5},
-      {"name": "中科大镜像", "url": "https://mirrors.ustc.edu.cn/", "desc": "开源镜像和使用帮助", "icon": "download.svg"},
-      {"name": "GOPROXY.CN", "url": "https://goproxy.cn/", "desc": "Go 模块代理与配置说明", "icon": "go.svg"},
-      {"name": "Ubuntu 22.04.4", "url": "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/22.04.4/", "desc": "清华镜像站的 Ubuntu 发行镜像目录", "icon": "download.svg"}
+      {
+        "name": "Microsoft Copilot",
+        "url": "https://copilot.microsoft.com/chats/",
+        "desc": "微软 AI 对话助手"
+      },
+      {
+        "name": "Gemini",
+        "url": "https://gemini.google.com/app",
+        "desc": "Google AI 对话助手"
+      },
+      {
+        "name": "千问",
+        "url": "https://www.qianwen.com/chat",
+        "desc": "通义千问 Qianwen 对话入口"
+      }
     ]
   },
   {
-    "path": ["软件与系统", "Windows"],
+    "path": [
+      "镜像下载"
+    ],
     "sites": [
-      {"name": "Windows 11 下载", "url": "https://www.microsoft.com/zh-cn/software-download/windows11", "desc": "微软 Win11 安装助手和系统镜像", "icon": "download.svg"},
-      {"name": "Win11 光标变白", "url": "https://www.bilibili.com/opus/732416349359308857", "desc": "鼠标指针变白或消失的处理方法", "icon": "target.svg"},
-      {"name": "GnuWin32", "url": "https://sourceforge.net/projects/gnuwin32/", "desc": "Windows 版 GNU Make 等工具下载", "icon": "terminal.svg"}
+      {
+        "name": "清华镜像",
+        "url": "https://mirrors.tuna.tsinghua.edu.cn/",
+        "desc": "清华大学开源软件镜像站",
+        "icon": "tuna.svg",
+        "pin": 5
+      },
+      {
+        "name": "中科大镜像",
+        "url": "https://mirrors.ustc.edu.cn/",
+        "desc": "开源镜像和使用帮助",
+        "icon": "download.svg"
+      },
+      {
+        "name": "GOPROXY.CN",
+        "url": "https://goproxy.cn/",
+        "desc": "Go 模块代理与配置说明",
+        "icon": "go.svg"
+      },
+      {
+        "name": "Ubuntu 22.04.4",
+        "url": "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/22.04.4/",
+        "desc": "清华镜像站的 Ubuntu 发行镜像目录",
+        "icon": "download.svg"
+      }
     ]
   },
   {
-    "path": ["软件与系统", "Typora"],
+    "path": [
+      "软件与系统",
+      "Windows"
+    ],
     "sites": [
-      {"name": "Typora 安装教程", "url": "https://blog.csdn.net/qq_61621323/article/details/141036982", "desc": "Typora 1.9.5 安装笔记"},
-      {"name": "Typora 颜色快捷键", "url": "https://blog.csdn.net/weixin_46372993/article/details/135217846", "desc": "用 AutoHotkey 快速修改文字颜色", "icon": "terminal.svg"},
-      {"name": "Typora 引用样式", "url": "https://www.cnblogs.com/wangshuyu/p/15682568.html", "desc": "自定义主题中的引用颜色"},
-      {"name": "Typora 中文手册", "url": "https://zhuanlan.zhihu.com/p/589190968", "desc": "Markdown 编辑与常用操作", "icon": "book.svg"}
+      {
+        "name": "Windows 11 下载",
+        "url": "https://www.microsoft.com/zh-cn/software-download/windows11",
+        "desc": "微软 Win11 安装助手和系统镜像",
+        "icon": "download.svg"
+      },
+      {
+        "name": "Win11 光标变白",
+        "url": "https://www.bilibili.com/opus/732416349359308857",
+        "desc": "鼠标指针变白或消失的处理方法",
+        "icon": "target.svg"
+      },
+      {
+        "name": "GnuWin32",
+        "url": "https://sourceforge.net/projects/gnuwin32/",
+        "desc": "Windows 版 GNU Make 等工具下载",
+        "icon": "terminal.svg"
+      }
     ]
   },
   {
-    "path": ["软件与系统", "手机"],
+    "path": [
+      "软件与系统",
+      "Typora"
+    ],
     "sites": [
-      {"name": "手机续航排行", "url": "https://www.xpkjpk.com/#/end", "desc": "查看不同机型的续航表现", "icon": "target.svg"}
+      {
+        "name": "Typora 安装教程",
+        "url": "https://blog.csdn.net/qq_61621323/article/details/141036982",
+        "desc": "Typora 1.9.5 安装笔记"
+      },
+      {
+        "name": "Typora 颜色快捷键",
+        "url": "https://blog.csdn.net/weixin_46372993/article/details/135217846",
+        "desc": "用 AutoHotkey 快速修改文字颜色",
+        "icon": "terminal.svg"
+      },
+      {
+        "name": "Typora 引用样式",
+        "url": "https://www.cnblogs.com/wangshuyu/p/15682568.html",
+        "desc": "自定义主题中的引用颜色"
+      },
+      {
+        "name": "Typora 中文手册",
+        "url": "https://zhuanlan.zhihu.com/p/589190968",
+        "desc": "Markdown 编辑与常用操作",
+        "icon": "book.svg"
+      }
     ]
   },
   {
-    "path": ["游戏娱乐"],
+    "path": [
+      "软件与系统",
+      "手机"
+    ],
     "sites": [
-      {"name": "HLTV", "url": "https://www.hltv.org/", "desc": "CS 赛事、战队排名与比分", "icon": "hltv.svg", "pin": 6},
-      {"name": "ProSettings", "url": "https://prosettings.net/", "desc": "职业选手的设备和游戏设置", "icon": "target.svg"},
-      {"name": "Steam", "url": "https://store.steampowered.com/", "desc": "浏览游戏和特别优惠", "icon": "game.svg"}
+      {
+        "name": "手机续航排行",
+        "url": "https://www.xpkjpk.com/#/end",
+        "desc": "查看不同机型的续航表现",
+        "icon": "target.svg"
+      }
+    ]
+  },
+  {
+    "path": [
+      "游戏娱乐"
+    ],
+    "sites": [
+      {
+        "name": "HLTV",
+        "url": "https://www.hltv.org/",
+        "desc": "CS 赛事、战队排名与比分",
+        "icon": "hltv.svg",
+        "pin": 6
+      },
+      {
+        "name": "ProSettings",
+        "url": "https://prosettings.net/",
+        "desc": "职业选手的设备和游戏设置",
+        "icon": "target.svg"
+      },
+      {
+        "name": "Steam",
+        "url": "https://store.steampowered.com/",
+        "desc": "浏览游戏和特别优惠",
+        "icon": "game.svg"
+      }
     ]
   }
 ]
