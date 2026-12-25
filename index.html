@@ -70,21 +70,23 @@
       <h1 class="sr-only">网址导航</h1>
       <form class="search" role="search" autocomplete="off">
         <div class="search-field">
-          <label for="query" id="local-icon" aria-hidden="true">
+          <label for="query" aria-hidden="true">
             <svg><use href="./assets/ui.svg#search"/></svg>
           </label>
-          <input id="query" type="search" placeholder="搜索网站或分类" aria-label="搜索网站、描述或分类" aria-keyshortcuts="/" enterkeyhint="search" spellcheck="false" disabled>
+          <input id="query" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="matches"
+                 placeholder="搜索网站或分类" aria-label="搜索网站、描述或分类" aria-describedby="search-help" aria-keyshortcuts="/" enterkeyhint="search" spellcheck="false">
+          <span id="search-help" class="sr-only">回车用 Bing 搜索，或按上下方向键选择网站后回车打开。</span>
           <kbd aria-hidden="true">/</kbd>
           <button type="button" id="clear" class="icon-button" aria-label="清除输入" hidden>
             <svg aria-hidden="true"><use href="./assets/ui.svg#close"/></svg>
           </button>
-          <button type="submit" id="bing-submit" class="icon-button" aria-label="用 Bing 搜索" title="在新标签页用 Bing 搜索" hidden disabled>
-            <svg aria-hidden="true"><use href="./assets/ui.svg#search"/></svg>
+          <button type="submit" id="bing-submit" aria-label="用 Bing 搜索" title="在新标签页用 Bing 搜索" disabled>
+            Bing<svg aria-hidden="true"><use href="./assets/ui.svg#arrow"/></svg>
           </button>
         </div>
-        <div class="scope" role="group" aria-label="搜索范围">
-          <button type="button" id="local" aria-pressed="true">站内</button>
-          <button type="button" id="bing" aria-pressed="false">Bing</button>
+        <div id="suggestions" hidden>
+          <div class="suggestion-head" aria-hidden="true">我的导航<span>↑↓ 选择　↵ 打开　Esc 收起</span></div>
+          <div id="matches" role="listbox" aria-label="我的导航"></div>
         </div>
       </form>
     </header>

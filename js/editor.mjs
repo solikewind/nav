@@ -55,18 +55,24 @@ export function categories(groups) {
   return [...paths.values()];
 }
 
+function appendChildren(groups,parent,children) {
+  const last=groups.findLastIndex(g=>inside(g.path,parent));
+  groups.splice(last<0 ? groups.length : last+1,0,...children);
+}
+
 export function ensureGroup(groups, path) {
   let group = groupAt(groups, path);
   if (!group) {
     group = {path, sites: []};
     const i = groups.findIndex(g => inside(g.path,path));
-    groups.splice(i < 0 ? groups.length : i, 0, group);
+    if (i<0) appendChildren(groups,path.slice(0,-1),[group]);
+    else groups.splice(i,0,group);
   }
   return group;
 }
 
 export function changeCategory(records, from, to, layout) {
-  const groups = normalize(records);
+  let groups = normalize(records);
   const paths = categories(groups).map(key);
   if (from && !paths.includes(key(from))) throw Error('找不到原分类');
   if (!to) {
@@ -82,7 +88,12 @@ export function changeCategory(records, from, to, layout) {
   if (from && inside(parent,from)) throw Error('不能移入自己或子分类');
   if (parent.length && !paths.includes(key(parent))) throw Error('上级分类不存在');
   if (from) {
-    if (from.length > 1 && key(parent) !== key(from.slice(0,-1))) ensureGroup(groups,from.slice(0,-1));
+    if (key(parent) !== key(from.slice(0,-1))) {
+      if (from.length>1) ensureGroup(groups,from.slice(0,-1));
+      const subtree=groups.filter(g=>inside(g.path,from));
+      groups=groups.filter(g=>!inside(g.path,from));
+      appendChildren(groups,parent,subtree);
+    }
     for (const g of groups) if (inside(g.path,from)) g.path = [...to,...g.path.slice(from.length)];
   }
   if (groups.some(g => g.path.length > 3)) throw Error('移动后会超过三级分类');
@@ -93,15 +104,24 @@ export function changeCategory(records, from, to, layout) {
 }
 
 export function reorder(records, from, to) {
-  if (key(from.slice(0,-1)) !== key(to.slice(0,-1))) throw Error('只能在同级排序');
+  const parent = from.slice(0,-1);
+  if (key(parent) !== key(to.slice(0,-1))) throw Error('只能在同级排序');
   const groups = normalize(records);
-  const moving = groups.filter(g => inside(g.path,from));
-  const others = groups.filter(g => !inside(g.path,from));
-  const down = groups.indexOf(moving[0]) < groups.findIndex(g => inside(g.path,to));
-  const target = g => inside(g.path,to);
-  if (!moving.length || !others.some(target)) throw Error('请选择另一个分类');
-  others.splice(down ? others.findLastIndex(target)+1 : others.findIndex(target),0,...moving);
-  return others;
+  // 新增子分类可能在清单末尾。先按首次出现的同级分类归拢子树，
+  // 再只回填这些分类原有的位置，避免拖动时跨过其他同级或改动上级。
+  const trees = new Map(), slots = [];
+  for (const [i,group] of groups.entries()) {
+    if (!inside(group.path,parent) || group.path.length<=parent.length) continue;
+    const id = group.path[parent.length];
+    if (!trees.has(id)) trees.set(id,[]);
+    trees.get(id).push(group);
+    slots.push(i);
+  }
+  const names = [...trees.keys()], a = names.indexOf(from.at(-1)), b = names.indexOf(to.at(-1));
+  if (a<0 || b<0 || a===b) throw Error('请选择另一个分类');
+  names.splice(b,0,...names.splice(a,1));
+  names.flatMap(name=>trees.get(name)).forEach((group,i)=>groups[slots[i]]=group);
+  return groups;
 }
 
 export function moveSite(records, from, at, to, position) {

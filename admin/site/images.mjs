@@ -1,4 +1,4 @@
-import {$,el,button,error} from './dom.mjs';
+import {$,el,button,error,icon} from './dom.mjs';
 import {sizes,imageName} from '../../js/photos.mjs';
 
 export function source(kind,name,photos,oid) {
@@ -38,8 +38,28 @@ async function encode(canvas,kind) {
   return {name,kind,type:blob.type,data:btoa(raw),size:bytes.length};
 }
 
+// 站点图标保留透明背景，等比缩放，不把原始 ICO 或远程 URL 存入草稿。
+export async function iconPhoto({type,data}) {
+  if(!['image/x-icon','image/png','image/jpeg','image/webp'].includes(type))throw Error('不支持的图标类型');
+  const img=new Image();img.src=`data:${type};base64,${data}`;await img.decode();
+  const {naturalWidth:w,naturalHeight:h}=img;
+  if(!w||!h||Math.max(w,h)>1024)throw Error('图标尺寸无效');
+  const canvas=el('canvas'),{width,height}=sizes.icon;
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d'),scale=Math.min(width/w,height/h);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(img,(width-w*scale)/2,(height-h*scale)/2,w*scale,h*scale);
+  return encode(canvas,'icon');
+}
+
+export function rememberPhoto(photo,files,photos) {
+  const {kind,name}=photo;
+  if(files[kind].includes(name)||photos.some(p=>p.kind===kind&&p.name===name))return false;
+  photos.push(photo);return true;
+}
+
 // 不传原图；只绘制最终可见区域，裁剪期间的临时 URL 在关闭时释放。
-export function setupImages(currentKind,onResult) {
+export function setupImages(currentKind,onResult,session,onStart) {
   const modal=$('#crop'), canvas=$('#crop canvas'), zoom=$('#zoom');
   const context=canvas.getContext('2d');
   const drop=$('#drop'), picker=$('#pick'), editor=$('#editor');
@@ -62,12 +82,13 @@ export function setupImages(currentKind,onResult) {
     error(editor);
     if(!['image/png','image/jpeg','image/webp'].includes(file.type)) return error(editor,'请使用 PNG、JPEG 或 WebP 图片；也可以先截图再粘贴。');
     if(file.size>12*1024*1024) return error(editor,'原图请控制在 12 MiB 内');
-    busy=true;
+    onStart();busy=true;
+    const owner=session();
     kind=currentKind();
     const url=URL.createObjectURL(file);
     try {
       img=new Image();img.src=url;await img.decode();
-      if(!editor.open) return;
+      if(!editor.open || owner!==session()) return;
       if(img.naturalWidth*img.naturalHeight>24000000) return error(editor,'图片超过 2400 万像素，请先缩小');
       canvas.width=sizes[kind].width;canvas.height=sizes[kind].height;
       canvas.classList.toggle('square',kind==='icon');
@@ -107,11 +128,40 @@ export function setupImages(currentKind,onResult) {
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
   drop.ondragleave=()=>drop.classList.remove('over');
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');open(e.dataTransfer.files[0]);};
-  editor.onpaste=e=>{
-    if(e.target.matches('input, textarea, [contenteditable]')) return;
+  document.addEventListener('paste',e=>{
+    if(!editor.open || $('dialog:not(.panel)[open]'))return;
     const file=e.clipboardData?.files[0];
     if(file){e.preventDefault();open(file);}
-  };
+  });
   const shortcut=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ V':'Ctrl + V';
   $('#drop-label').textContent=matchMedia('(pointer:coarse)').matches?'拍照、从相册选图或粘贴图片':`点击、拖入图片或按 ${shortcut} 粘贴`;
+  return open;
+}
+
+// 管理列表、实时卡片和整站预览共用相同的封面回退逻辑。
+export function picture(node,site,layout,photos,oid) {
+  const kind=layout==='cover'&&site.cover?'cover':'icon';
+  node.classList.toggle('wide',kind==='cover');
+  if(!site[kind]) {
+    node.replaceChildren(site.name?.trim().slice(0,1).toUpperCase()||icon('globe'));return;
+  }
+  const src=source(kind,site[kind],photos,oid);
+  if(node.firstChild?.getAttribute?.('src')===src)return;
+  const img=el('img');img.alt='';img.loading='lazy';img.draggable=false;
+  img.onerror=()=>{
+    if(node.firstChild!==img)return;
+    if(kind==='cover')picture(node,site,'icon',photos,oid);
+    else node.replaceChildren(icon('globe'));
+  };
+  img.src=src;node.replaceChildren(img);
+}
+export function sample(node,site,layout,photos,oid) {
+  if(!node.firstChild) {
+    const copy=el('span','copy');copy.append(el('strong'),el('small'));
+    node.append(el('span','picture'),copy);
+  }
+  picture(node.firstChild,site,layout,photos,oid);
+  node.querySelector('strong').textContent=site.name||'网站名称';
+  node.querySelector('small').textContent=site.desc||site.hostname||'网站描述';
+  node.classList.toggle('wide',node.firstChild.classList.contains('wide'));
 }

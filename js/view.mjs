@@ -72,20 +72,40 @@ export function directory(nodes, depth = 0) {
   return list;
 }
 
-function siteLink(site, compact) {
-  const link = element('a', compact ? 'shortcut' : 'card');
+function siteAnchor(site, className) {
+  const link = element('a', className);
   link.href = site.url;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.title = `${site.name} · ${site.hostname}`;
-  function showIcon() {
-    if (!site.icon) return;
-    const image = element('img');
-    image.alt = '';
-    image.addEventListener('error', () => image.remove(), {once: true});
-    image.src = `./icons/${site.icon}`;
-    link.prepend(image);
-  }
+  return link;
+}
+
+function showIcon(parent, site) {
+  if (!site.icon) return;
+  const image = element('img');
+  image.alt = '';
+  image.addEventListener('error', () => image.remove(), {once: true});
+  image.src = `./icons/${site.icon}`;
+  parent.prepend(image);
+}
+
+export function suggestion(site, index) {
+  const link = siteAnchor(site, 'suggestion');
+  link.id = `match-${index}`;
+  link.tabIndex = -1;
+  link.setAttribute('role', 'option');
+  link.setAttribute('aria-selected', 'false');
+  const badge = element('span', 'match-icon');
+  badge.setAttribute('aria-hidden', 'true');
+  badge.dataset.initial = [...site.name][0].toUpperCase();
+  showIcon(badge, site);
+  link.append(badge, element('span', 'site-name', site.name), element('span', 'host', site.hostname), icon('arrow'));
+  return link;
+}
+
+function siteLink(site, compact) {
+  const link = siteAnchor(site, compact ? 'shortcut' : 'card');
   if (!compact && site.layout === 'cover' && site.cover) {
     link.classList.add('cover');
     const image = element('img');
@@ -94,11 +114,11 @@ function siteLink(site, compact) {
     image.addEventListener('error', () => {
       image.remove();
       link.classList.remove('cover');
-      showIcon();
+      showIcon(link, site);
     }, {once: true});
     image.src = `./covers/${site.cover}`;
     link.append(image);
-  } else showIcon();
+  } else showIcon(link, site);
   const copy = element('span', 'copy');
   copy.append(element('span', 'site-name', site.name));
   if (!compact && site.desc) copy.append(element('span', 'description', site.desc));

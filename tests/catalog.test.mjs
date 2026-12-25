@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
-import { buildCatalog, searchGroups } from '../js/catalog.mjs';
+import { buildCatalog, searchGroups, suggestSites } from '../js/catalog.mjs';
 
-const site = (name, pin) => ({ name, url: `https://example.org/${name}`, pin });
+const site = (name, pin) => ({ name, url: `https://example.org/${encodeURIComponent(name)}`, pin });
 const names = sites => sites.map(item => item.name);
 
 test('一至三级均可挂站点；相同路径合并，其他路径和站点保持原序', () => {
@@ -36,6 +36,21 @@ test('按名称、说明、主机名及任意父分类搜索，忽略大小写�
   assert.deepEqual(searchGroups(groups, 'yuin'), []);
   assert.deepEqual(searchGroups(groups, '   '), groups);
   assert.equal(groups[0].sites.length, 2);
+});
+
+test('下拉优先站名和常用项，去重后最多 5 条，不改变正文分组顺序', () => {
+  const { groups } = buildCatalog([
+    { path:['Git 工具'], sites:[site('分类命中'), { ...site('描述命中'), desc:'学习 git' },
+      { name:'文档', url:'https://github.com/example/docs' }, site('学 Git'), site('GitLab'), site('GitHub', 1)] },
+    { path:['开发'], sites:[site('git'), site('GitHub', 1), site('其它')] },
+  ]);
+  const term = '  GIT ';
+  const matched = searchGroups(groups, term);
+  assert.deepEqual(names(suggestSites(matched, term)), ['git', 'GitHub', 'GitLab', '学 Git', '文档']);
+  assert.deepEqual(names(matched[0].sites), ['分类命中', '描述命中', '文档', '学 Git', 'GitLab', 'GitHub']);
+  assert.deepEqual(names(suggestSites(searchGroups(groups, '工具'), '工具')), ['GitHub', '分类命中', '描述命中', '文档', '学 Git']);
+  assert.deepEqual(suggestSites(groups, '   '), []);
+  assert.deepEqual(suggestSites([], 'abc'), []);
 });
 
 test('非法分组、空名称和无效网址被隔离，文本卡片和合法 http(s) 仍可用', () => {

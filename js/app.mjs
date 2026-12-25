@@ -1,16 +1,15 @@
-import { buildCatalog, searchGroups } from './catalog.mjs';
-import { directory, makeTree, results } from './view.mjs';
+import { buildCatalog, searchGroups, suggestSites } from './catalog.mjs';
+import { directory, makeTree, results, suggestion } from './view.mjs';
 
 const $ = selector => document.querySelector(selector);
 const query = $('#query');
-const localHint = query.placeholder;
-const localLabel = query.getAttribute('aria-label');
-const bingSubmit = $('#bing-submit');
+const suggestions = $('#suggestions');
+const matches = $('#matches');
 const drawer = $('#drawer');
 const sidebar = $('#sidebar');
 const output = $('#results');
 const back = $('#back');
-let useBing = false;
+let activeMatch = null;
 let catalog;
 let tree;
 
@@ -37,9 +36,15 @@ function select(target) {
 }
 
 function render() {
+  const term = query.value.trim();
+  $('#clear').hidden = !query.value;
+  $('.search-field kbd').hidden = !!query.value;
+  $('#bing-submit').disabled = !term;
+  // 清单尚未就绪时仍可搜索网页，不覆盖加载或重试提示。
   if (!catalog) return;
-  const term = useBing || query.disabled ? '' : query.value.trim();
   const groups = searchGroups(catalog.groups, term);
+  matches.replaceChildren(...suggestSites(groups, term).map(suggestion));
+  showSuggestions(document.activeElement === query);
   const nodes = term ? makeTree(groups) : tree;
   const pins = term ? [] : catalog.pins;
   output.replaceChildren(results(nodes, pins));
@@ -47,7 +52,7 @@ function render() {
   const count = groups.reduce((n, group) => n + group.sites.length, 0);
   $('#count').textContent = term && count ? `找到 ${count} 个网址` : '';
   if (groups.length) message();
-  else if (term) message('没有找到匹配的网站', '清空搜索', clearSearch);
+  else if (term && tree.length) message('没有找到匹配的网站', '清空搜索', clearSearch);
   else message('还没有收录网址');
 }
 
@@ -70,52 +75,41 @@ async function load() {
   $('[data-target="favorites"]').hidden = !catalog.pins.length;
   $('#notice').hidden = !catalog.skipped;
   if (catalog.skipped) $('#notice').textContent = `已跳过 ${catalog.skipped} 个无效分组或网址，请检查 data/navigation.json。`;
-  syncInput();
   render();
   output.setAttribute('aria-busy', 'false');
 }
 
-function syncInput() {
-  query.disabled = !useBing && !tree?.length;
-  $('#clear').hidden = !query.value;
-  $('kbd').hidden = useBing || !!query.value;
-  bingSubmit.disabled = !useBing || !query.value.trim();
-}
-
-function switchScope(bing) {
-  if (useBing === bing) {
-    query.focus();
+function highlight(link) {
+  activeMatch?.setAttribute('aria-selected', 'false');
+  activeMatch = link;
+  if (!link) {
+    query.removeAttribute('aria-activedescendant');
     return;
   }
-  useBing = bing;
-  $('#local').setAttribute('aria-pressed', String(!bing));
-  $('#bing').setAttribute('aria-pressed', String(bing));
-  $('#local-icon').hidden = bing;
-  bingSubmit.hidden = !bing;
-  query.placeholder = bing ? '用 Bing 搜索网页' : localHint;
-  query.setAttribute('aria-label', bing ? '用 Bing 搜索网页' : localLabel);
-  syncInput();
-  if (query.value.trim()) render();
-  query.focus();
+  link.setAttribute('aria-selected', 'true');
+  query.setAttribute('aria-activedescendant', link.id);
+  link.scrollIntoView({block: 'nearest'});
 }
 
-function onInput() {
-  syncInput();
-  if (!useBing) render();
+function showSuggestions(open) {
+  highlight(null);
+  suggestions.hidden = !open || !matches.childElementCount;
+  query.setAttribute('aria-expanded', String(!suggestions.hidden));
+  matches.scrollTop = 0;
 }
 
 function clearSearch() {
   query.value = '';
-  onInput();
+  render();
   query.focus();
 }
 
 function jumpTo(target) {
   if (drawer.open) drawer.close();
   // 目录始终表示完整清单；从搜索结果跳转前先恢复原分组及其锚点。
-  if (!useBing && query.value) {
+  if (query.value) {
     query.value = '';
-    onInput();
+    render();
   }
   select(target);
   const destination = document.getElementById(target);
@@ -123,13 +117,18 @@ function jumpTo(target) {
   destination.scrollIntoView({block: 'start'});
 }
 
-query.addEventListener('input', onInput);
-$('#local').addEventListener('click', () => switchScope(false));
-$('#bing').addEventListener('click', () => switchScope(true));
+query.addEventListener('input', render);
+query.addEventListener('focus', () => showSuggestions(true));
+query.addEventListener('click', () => showSuggestions(true));
+query.addEventListener('blur', () => showSuggestions(false));
+// 点击图标时保留输入焦点，避免 blur 在链接收到 click 前关闭下拉。
+matches.addEventListener('mousedown', event => event.preventDefault());
+matches.addEventListener('click', () => showSuggestions(false));
 $('.search').addEventListener('submit', event => {
   event.preventDefault();
   const term = query.value.trim();
-  if (!useBing || !term) return;
+  if (!term) return;
+  showSuggestions(false);
   const url = new URL('https://www.bing.com/search');
   url.searchParams.set('q', term);
   window.open(url.href, '_blank', 'noopener,noreferrer');
@@ -141,14 +140,25 @@ sidebar.addEventListener('click', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (drawer.open || event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return;
-  if (event.key === '/' && event.target !== query && !query.disabled) {
+  if (drawer.open || event.isComposing || event.keyCode === 229 || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.key === '/' && event.target !== query) {
     event.preventDefault();
     query.focus();
     query.select();
   } else if (event.key === 'Escape' && query.value) {
     event.preventDefault();
-    clearSearch();
+    if (suggestions.hidden) clearSearch();
+    else showSuggestions(false);
+  } else if (event.target === query && !event.shiftKey) {
+    if (event.key === 'Enter' && activeMatch) {
+      event.preventDefault();
+      activeMatch.click();
+    } else if (matches.childElementCount && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      if (suggestions.hidden) showSuggestions(true);
+      if (event.key === 'ArrowDown') highlight(activeMatch?.nextElementSibling ?? matches.firstElementChild);
+      else highlight(activeMatch?.previousElementSibling ?? matches.lastElementChild);
+    }
   }
 });
 

@@ -4,8 +4,8 @@ import {mergeDraft} from './drafts.mjs';
 import {$,el,error} from './dom.mjs';
 import {source} from './images.mjs';
 
-export async function request(path,csrf,body) {
-  const opts={cache:'no-store',redirect:'error',signal:AbortSignal.timeout(45000)};
+export async function request(path,csrf,body,signal=AbortSignal.timeout(45000)) {
+  const opts={cache:'no-store',redirect:'error',signal};
   if(body) Object.assign(opts,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)});
   const response=await fetch(path,opts);
   const data=await response.json();
@@ -17,6 +17,31 @@ export function pendingImages(state) {
   return state.photos.filter(p=>refs[p.kind].has(p.name) && !state.files[p.kind].includes(p.name));
 }
 
+export function siteChanges(before,after) {
+  // 同一网址可收藏多次。先抵消完全相同的条目，再匹配同名修改，最后才按网址识别改名。
+  const remaining=new Set(before.keys());
+  const rows=after.map(site=>({site,action:'新增'}));
+  function match(by,action) {
+    if(!remaining.size)return;
+    const slots=new Map();
+    for(const i of remaining) {
+      const id=by(before[i]);
+      if(!slots.has(id))slots.set(id,[]);
+      slots.get(id).push(i);
+    }
+    for(const row of rows) {
+      if(row.action!=='新增')continue;
+      const i=slots.get(by(row.site))?.pop();
+      if(i===undefined)continue;
+      remaining.delete(i);row.action=action;
+    }
+  }
+  match(key,'');
+  match(site=>key([site.url,site.name]),'修改');
+  match(site=>site.url,'修改');
+  return {updates:rows.filter(row=>row.action),removed:Array.from(remaining,i=>before[i])};
+}
+
 export function initPublish(state,applyBase,needLogin) {
   const review=$('#review'),diff=$('#diff'),submit=$('#confirm'),summary=$('#summary');
   const snapshot=()=>request('/api/snapshot');
@@ -24,7 +49,7 @@ export function initPublish(state,applyBase,needLogin) {
   review.oncancel=e=>{if(busy)e.preventDefault();};
   function start(title,action) {
     $('#review-title').textContent=title;
-    submit.textContent=action;
+    submit.hidden=!action;submit.textContent=action;
     diff.replaceChildren();summary.replaceChildren();error(review);
     if(!review.open)review.showModal();
     review.querySelector('.fields').scrollTop=0;
@@ -46,12 +71,17 @@ export function initPublish(state,applyBase,needLogin) {
   function detail(title,group) {
     return el('p','',title+'：'+(group?group.sites.map(s=>s.name).join('、')||'空分类':'无此分组'));
   }
-  function compare(item,versions) {
+  function compare(item,versions,showDetails=false) {
     const row=el('details');
+    row.open=showDetails;
     row.append(el('summary','',item));
     for(const [name,group] of Object.entries(versions)){
       row.append(detail(name,group));
-      if(group)row.append(el('pre','',JSON.stringify(group,null,2)));
+      if(group){
+        const raw=el('details');
+        raw.append(el('summary','',`${name}数据`),el('pre','',JSON.stringify(group,null,2)));
+        row.append(raw);
+      }
     }
     return row;
   }
@@ -103,27 +133,35 @@ export function initPublish(state,applyBase,needLogin) {
     await applyBase({oid:result.oid,records:state.records,files,csrf:state.csrf},state.records,note,result.url);
     review.close();
   }
-  $('#publish').onclick=()=>{
-    start('发布前确认','确认发布');
+  function reviewDraft(readOnly) {
+    start(readOnly?'草稿变化':'发布前确认',readOnly?'':'确认发布');
     const images=pendingImages(state);
     summary.textContent=`本次新增 ${images.length} 张图片。发布后网址和图片将公开，并保留在 Git 历史中。`;
-    for (const change of difference(state.base,state.records)) {
-      const title=`${change.action} · ${change.path.join(' › ')}`;
-      const row=compare(title,{'原版':change.before,'本机':change.after});
-      diff.append(row);
-      if(change.action==='排序')continue;
+    const changes=difference(state.base,state.records);
+    for (const change of changes) {
       const after=change.after?.sites??[],before=change.before?.sites??[];
-      for(const site of after) {
-        if(before.some(s=>key(s)===key(site)))continue;
-        const p=el('p','',`${before.some(s=>s.url===site.url)?'修改':'新增'}：${site.name} · ${site.url}`);
+      const {updates,removed}=siteChanges(before,after);
+      const orderOnly=!updates.length && !removed.length && key(after)!==key(before);
+      const title=`${orderOnly?'网址排序':change.action} · ${change.path.join(' › ')}`;
+      const row=compare(title,{'原版':change.before,'本机':change.after},orderOnly||changes.length===1);
+      diff.append(row);
+      if(change.action==='排序') {
+        const index=groups=>groups.findIndex(g=>key(g.path)===key(change.path))+1;
+        row.querySelector('summary').append(` · ${index(state.base)} → ${index(state.records)}`);
+        continue;
+      }
+      for(const {action,site} of updates) {
+        const p=el('p','',`${action}：${site.name} · ${site.url}`);
         for(const kind of ['icon','cover']) if(site[kind]){
           const img=el('img');img.src=source(kind,site[kind],state.photos,state.oid);img.alt=kind==='cover'?'封面':'图标';p.append(img);
         }
         diff.append(p);
       }
-      for (const site of before) if(!after.some(s=>s.url===site.url))diff.append(el('p','danger',`移除：${site.name} · ${site.url}`));
+      for(const site of removed)diff.append(el('p','danger',`移除：${site.name} · ${site.url}`));
     }
-    confirmAction(publish);
-  };
+    if(readOnly)submit.onclick=null;else confirmAction(publish);
+  }
+  $('#publish').onclick=()=>reviewDraft(false);
+  $('#changes').onclick=()=>reviewDraft(true);
   return reconcile;
 }

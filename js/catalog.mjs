@@ -93,3 +93,26 @@ export function searchGroups(groups, query) {
       matches(site.name) || matches(site.desc) || matches(site.hostname)),
   })).filter(group => group.sites.length);
 }
+
+// 只给下拉中的快捷入口排序；正文仍按原分类和清单顺序展示全部匹配。
+export function suggestSites(matchedGroups, query) {
+  const term = query.trim().toLowerCase();
+  if (!term) return [];
+  function rank(site) {
+    const name = site.name.toLowerCase();
+    if (name === term) return 0;
+    if (name.startsWith(term)) return 1;
+    if (name.includes(term)) return 2;
+    if (site.hostname.includes(term)) return 3;
+    if (site.desc.toLowerCase().includes(term)) return 4;
+    return 5; // 仅分类命中
+  }
+  const sites = matchedGroups.flatMap(group => group.sites);
+  sites.sort((a, b) => rank(a) - rank(b) || (a.pin ?? Number.MAX_SAFE_INTEGER) - (b.pin ?? Number.MAX_SAFE_INTEGER));
+  const picks = [];
+  for (const site of sites) {
+    if (!picks.some(item => item.url === site.url)) picks.push(site);
+    if (picks.length === 5) break;
+  }
+  return picks;
+}

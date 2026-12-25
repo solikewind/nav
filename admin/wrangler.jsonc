@@ -3,7 +3,7 @@
   "name": "goxny-nav-admin",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-03-01",
-  "compatibility_flags": ["fetch_redirect_error"],
+  "compatibility_flags": ["fetch_redirect_error", "global_fetch_strictly_public"],
   "workers_dev": true,
   "preview_urls": false,
   "observability": {"enabled":false},

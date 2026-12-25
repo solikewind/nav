@@ -1,7 +1,9 @@
 import {Problem,invalid,publish,snapshot} from './github.mjs';
 import {authorize,login,finish,forgetPending,logout} from './auth.mjs';
+import {favicon} from './favicon.mjs';
+import {pageTitle} from './title.mjs';
 
-async function readBody(request) {
+async function readBody(request,limit=2*1024*1024) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')) || !request.body) throw invalid('只接受 JSON');
   const reader = request.body.getReader();
   let size = 0, text = '';
@@ -10,14 +12,14 @@ async function readBody(request) {
     const {done,value} = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 2*1024*1024) {
+    if (size > limit) {
       await reader.cancel();
       throw new Problem(413,'本次提交过大，请分批修改');
     }
     text += decoder.decode(value,{stream:true});
   }
   try { return JSON.parse(text+decoder.decode()); }
-  catch { throw invalid('发布数据格式错误'); }
+  catch { throw invalid('请求数据格式错误'); }
 }
 
 async function route(request,env,url) {
@@ -32,6 +34,8 @@ async function route(request,env,url) {
   const {token,csrf,uid} = await authorize(request,env);
   if (key === 'POST /auth/logout') return logout(env,token);
   if (key === 'GET /api/snapshot') return Response.json({...await snapshot(token),csrf,uid});
+  if (key === 'POST /api/favicon') return Response.json(await favicon(await readBody(request,512),url.hostname));
+  if (key === 'POST /api/title') return Response.json(await pageTitle(await readBody(request,3072),url.hostname));
   if (key === 'POST /api/publish') return Response.json(await publish(token,await readBody(request)));
   throw new Problem(404,'接口不存在');
 }

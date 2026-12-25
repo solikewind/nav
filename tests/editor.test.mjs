@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {buildCatalog,searchGroups} from '../js/catalog.mjs';
 import {normalize, categories, changeCategory, reorder, moveSite, difference} from '../js/editor.mjs';
+import {siteChanges} from '../admin/site/publish.mjs';
 const link={name:'Go',url:'https://go.dev/',icon:'go.svg',cover:'lake.webp'};
 const root={path:['工具'],sites:[],layout:'cover'};
 const sub={path:['工具','文档'],sites:[link,{...link,name:'API',layout:'icon'}]};
@@ -36,6 +37,21 @@ test('移动、重命名与排序操作覆盖整棵树，拒绝重名、超深�
  assert.equal(list[0].sites.length,2);
  assert.equal(difference(list,next).length,2);
  assert.equal(difference(list,normalize(list)).length,0);
+});
+
+test('同网址先匹配未变和同名条目，再区分改名、移除及新增',()=>{
+  const a={...link,name:'甲'},b={...link,name:'乙'},changed={...b,desc:'补充说明'};
+  assert.deepEqual(siteChanges([a,b],[b]),{updates:[],removed:[a]});
+  assert.deepEqual(siteChanges([a,b],[changed]),{updates:[{action:'修改',site:changed}],removed:[a]});
+  assert.deepEqual(siteChanges([b],[a,b]),{updates:[{action:'新增',site:a}],removed:[]});
+  assert.deepEqual(siteChanges([b],[a]),{updates:[{action:'修改',site:a}],removed:[]});
+});
+
+test('完全相同的重复收藏按份数核对，仅换序不产生增删摘要',()=>{
+  const copy={...link},other={...link,name:'文档'};
+  assert.deepEqual(siteChanges([link,copy],[link]),{updates:[],removed:[copy]});
+  assert.deepEqual(siteChanges([link],[link,copy]),{updates:[{action:'新增',site:copy}],removed:[]});
+  assert.deepEqual(siteChanges([link,copy,other],[other,link,copy]),{updates:[],removed:[]});
 });
 
 test('同组双端编辑需选择，跨组独立修改按远端排序合并',async()=>{
@@ -81,4 +97,12 @@ test('只有本机重排时保留该顺序，不因远端更新了描述而丢�
  assert.equal(result.localOrder,true);
  assert.deepEqual(mergeDraft(base,mine,[edited,two,three],new Set(),false).records,[edited,two,three]);
  assert.deepEqual(mergeDraft(base,mine,[three,two,edited]).records,[three,two,edited]);
+});
+
+test('新建子分类、跨父级移动后，分组清单和分类树顺序保持一致',()=>{
+  const records=[['甲','原有'],['乙','目录','子'],['丙']].map(path=>({path,sites:[]}));
+  const added=changeCategory(records,null,['甲','新增']);
+  assert.deepEqual(added.map(g=>g.path),[['甲','原有'],['甲','新增'],['乙','目录','子'],['丙']]);
+  const moved=changeCategory(added,['乙','目录'],['甲','目录']);
+  assert.deepEqual(moved.map(g=>g.path),[['甲','原有'],['甲','新增'],['甲','目录'],['甲','目录','子'],['乙'],['丙']]);
 });

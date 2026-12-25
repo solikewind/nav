@@ -17,6 +17,7 @@ function fixture(t) {
     assert.equal(opts.redirect,'error','GitHub 授权和 API 请求不能自动跟随重定向');
     const u=new URL(url);
     const headers=new Headers(opts.headers);
+    if(api.external) return api.external(u,opts);
     if(u.href==='https://github.com/login/oauth/access_token'){
       const params=new URLSearchParams(opts.body);
       assert.equal(createHash('sha256').update(params.get('code_verifier')).digest('base64url'),api.challenge);
@@ -83,6 +84,7 @@ test('Worker 部署配置支持 GitHub 请求使用 redirect: error',()=>{
   // Node 的 fetch 默认支持该模式，但旧兼容日期的 Workers 会在发出请求前抛错。
   const config=JSON.parse(readFileSync(new URL('../admin/wrangler.jsonc',import.meta.url),'utf8'));
   const flags=config.compatibility_flags ?? [];
+  assert.ok(flags.includes('global_fetch_strictly_public'),'原站图标请求必须走公开入口');
   assert.ok(!flags.includes('no_fetch_redirect_error'));
   assert.ok(config.compatibility_date>='2026-12-22' || flags.includes('fetch_redirect_error'),
     '当前兼容日期需要开启 fetch_redirect_error');
@@ -96,6 +98,99 @@ test('匿名、回调状态错误和非站主均不能读取或提交',async t=>
   a.owner=123;
   const r=await a.call(`/auth/callback?code=test&state=${a.state}`,{headers:{cookie}});
   assert.equal(r.status,403);
+  assert.equal(a.commits.length,0);
+});
+
+test('获取图标也要求站主和同源防伪令牌，只接受公网域名，不写仓库',async t=>{
+  const a=fixture(t),path='/api/favicon',input={hostname:'icons.example.org'};
+  assert.equal((await a.post(input,{},path)).status,401);
+  await a.login();
+  const calls=[];
+  const bytes=png(32);
+  a.external=(u,opts)=>{calls.push([u.href,opts]);return new Response(bytes, {headers:{'Content-Type':'image/png'}});};
+  for(const h of [{origin:'https://other.example.org'},{'X-CSRF-Token':'wrong'}]) assert.equal((await a.post(input,h,path)).status,403);
+  for(const hostname of ['localhost','abc.local','localhost.localdomain','router.lan','dev.internal','127.0.0.1','[::1]','0x7f.1',
+    'icons.example.org:5000','user@icons.example.org','a.example.org/path','nav-admin.example.org','https://example.org',null]) {
+    assert.equal((await a.post({hostname},{},path)).status,422,hostname);
+  }
+  assert.equal((await a.post({...input,path:'/x'},{},path)).status,422);
+  assert.equal((await a.post({hostname:'x'.repeat(1000)},{},path)).status,413);
+  assert.equal(calls.length,0);
+  const r=await a.post(input,{},path);
+  assert.equal(r.status,200);
+  assert.equal(r.headers.get('Cache-Control'),'no-store');
+  assert.deepEqual(await r.json(),{type:'image/png',data:bytes.toString('base64')});
+  assert.equal(calls.length,1);
+  const [[url,opts]]=calls;
+  assert.equal(url,'https://icons.example.org/favicon.ico');
+  assert.ok(opts.signal instanceof AbortSignal);
+  assert.equal(opts.redirect,'error');
+  assert.deepEqual([...new Headers(opts.headers).keys()].filter(k=>!['accept','user-agent'].includes(k)),[]);
+  assert.equal(a.commits.length,0);
+});
+
+test('图标按文件头识别 ICO，拒绝重定向、伪图片、超限和超时，失败可试下一个固定路径',async t=>{
+  const a=fixture(t);await a.login();
+  const get=()=>a.post({hostname:'icons.example.org'},{},'/api/favicon');
+  const raster=png(32),header=Buffer.from('00000100010020200000010020000000000016000000','hex');
+  header.writeUInt32LE(raster.length,14);
+  const ico=Buffer.concat([header,raster]);
+  a.external=u=>u.pathname==='/apple-touch-icon.png'?new Response(ico):new Response('<html>未找到</html>');
+  assert.deepEqual(await (await get()).json(),{type:'image/x-icon',data:ico.toString('base64')});
+  for(const response of [()=>Response.redirect('https://other.example.org/a.png'),
+    ()=>new Response('<svg width="32" height="32"></svg>',{headers:{'Content-Type':'image/png'}}),
+    ()=>new Response(header),
+    ()=>new Response(png(1200)),()=>new Response(Buffer.concat([raster,Buffer.alloc(300*1024)])),
+    ()=>new Response(raster,{headers:{'Content-Length':9999999}}),()=>{throw new DOMException('timeout','TimeoutError');}]) {
+    const urls=[];
+    a.external=u=>{urls.push(u.href);return response();};
+    assert.equal((await get()).status,404);
+    assert.ok(urls.length>0&&urls.length<=3);
+    assert.ok(urls.every(url=>/^https:\/\/icons\.example\.org\/(favicon\.ico|apple-touch-icon\.png|favicon\.png)$/.test(url)));
+  }
+  assert.equal(a.commits.length,0);
+});
+
+test('取标题仅限已登录站主，按 HTTPS 域名和网页路径请求，不发送参数、Cookie 或身份信息',async t=>{
+  const a=fixture(t),input={hostname:'notes.example.org',pathname:'/learn/%E7%AC%94%E8%AE%B0'};
+  const post=(body=input,headers)=>a.post(body,headers,'/api/title');
+  assert.equal((await post()).status,401);await a.login();
+  const calls=[];
+  a.external=(url,opts)=>{
+    calls.push([url.href,opts]);
+    return new Response('<head><!-- <title>忽略</title> --><script>"<title>脚本</title>"</script><title> 笔记 \n A &amp; B &#x2014; 入门 </title></head>',{headers:{'Content-Type':'text/html; charset=UTF-8'}});
+  };
+  assert.equal((await post(input,{origin:'https://other.example.org'})).status,403);
+  assert.equal((await post(input,{'X-CSRF-Token':'wrong'})).status,403);
+  for(const hostname of ['nav-admin.example.org','127.0.0.1','nas.local','a:123','user@notes.example.org'])
+    assert.equal((await post({...input,hostname})).status,422);
+  for(const pathname of [null,'docs','//other.example.org/','/x?secret','/x#secret','/a\\b','/x\ny','/a/../b'])
+    assert.equal((await post({...input,pathname})).status,422,String(pathname));
+  assert.equal((await post({...input,extra:1})).status,422);
+  assert.equal((await post({...input,pathname:'/'+'x'.repeat(5000)})).status,413);
+  assert.equal(calls.length,0);
+  const r=await post();assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');
+  assert.deepEqual(await r.json(),{title:'笔记 A & B — 入门'});
+  assert.equal(calls.length,1);
+  const [[url,opts]]=calls;assert.equal(url,'https://notes.example.org/learn/%E7%AC%94%E8%AE%B0');
+  assert.ok(opts.signal instanceof AbortSignal);assert.equal(opts.redirect,'error');
+  assert.deepEqual([...new Headers(opts.headers).keys()].sort(),['accept','user-agent']);
+  assert.equal(a.commits.length,0);
+});
+
+test('只读取 HTML 开头，跨块解码标题，跳过非网页、残缺标题、重定向和慢请求',async t=>{
+  const a=fixture(t);await a.login();
+  const post=()=>a.post({hostname:'example.org',pathname:'/article'},{},'/api/title');
+  const html=body=>new Response(body,{headers:{'Content-Type':'text/html'}});
+  const bytes=Buffer.from('<title>分块 &amp; 解析</title>');let cancelled=false;
+  a.external=()=>html(new ReadableStream({start(c){c.enqueue(bytes.subarray(0,8));c.enqueue(bytes.subarray(8,16));c.enqueue(bytes.subarray(16));},cancel(){cancelled=true;}}));
+  assert.deepEqual(await (await post()).json(),{title:'分块 & 解析'});assert.ok(cancelled);
+  a.external=()=>html('<title>'+'长'.repeat(180)+'</title>');assert.equal((await (await post()).json()).title.length,160);
+  for(const fake of [()=>Response.redirect('https://else.example.org/'),()=>new Response('<title>非网页</title>'),
+    ()=>html('<title>未结束'),()=>html('<head></head><body><svg><title>图片</title></svg></body>'),
+    ()=>html('x'.repeat(132*1024)+'<title>太靠后</title>'),()=>{throw Error('超时');}]) {
+    a.external=fake;assert.equal((await post()).status,404);
+  }
   assert.equal(a.commits.length,0);
 });
 
