@@ -3,20 +3,7 @@
     "path": [
       "工作"
     ],
-    "sites": [
-      {
-        "name": "gitlab",
-        "url": "https://gitlab.duxiaoman-int.com"
-      },
-      {
-        "name": "流水线",
-        "url": "https://z.duxiaoman-int.com/pipeline/#/home"
-      },
-      {
-        "name": "dxm测试环境",
-        "url": "https://cloud-test.duxiaoman-int.com/operate-audit/auditOperateSearch"
-      }
-    ]
+    "sites": []
   },
   {
     "path": [
