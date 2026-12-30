@@ -17,55 +17,96 @@ function icon(name) {
 
 const categoryIcons = new Map([
   ['编程开发', 'code'], ['学习资源', 'book'], ['在线工具', 'tools'],
-  ['镜像下载', 'cloud'], ['游戏娱乐', 'game'],
+  ['镜像下载', 'cloud'], ['游戏娱乐', 'game'], ['软件与系统', 'grid'],
+  ['Go 语言', 'code'], ['开发工具', 'tools'], ['前端开发', 'grid'],
+  ['Protobuf 与 SDK', 'code'], ['SQL 与数据库', 'list'], ['参考手册', 'book'],
 ]);
 
-// 目录和正文共用节点，包含没有直属网址的中间层，以便每一级都能定位。
+// 目录、面包屑和滚动定位共用节点。直接关联分组对象，不用名称匹配同名目录。
 export function makeTree(groups) {
-  const roots = [];
-  let seq = 0;
-  for (const { path, sites } of groups) {
-    let siblings = roots;
-    for (const [level, name] of path.entries()) {
-      let node = siblings.find(item => item.name === name);
+  const all = {id:'all', name:'全部网址', path:[], children:[], count:0, groups};
+  const nodes = new Map([[all.id, all]]);
+  const groupIds = new Map();
+  for (const group of groups) {
+    let parent = all;
+    all.count += group.sites.length;
+    for (const name of group.path) {
+      let node = parent.children.find(item => item.name === name);
       if (!node) {
-        node = {id: `group-${++seq}`, name, children: [], sites: [], symbol: categoryIcons.get(name) ?? 'folder'};
-        siblings.push(node);
+        node = {id:`group-${nodes.size}`, name, parent, path:[...parent.path, name], children:[], count:0, groups:[]};
+        parent.children.push(node);
+        nodes.set(node.id, node);
       }
-      if (level === path.length - 1) node.sites = sites;
-      siblings = node.children;
+      node.count += group.sites.length;
+      node.groups.push(group);
+      parent = node;
     }
+    groupIds.set(group, parent.id);
   }
-  return roots;
+  return {nodes, groupIds};
 }
 
-export function directory(nodes, depth = 0) {
+export function categoryTab(id, name, symbol) {
+  const tab = element('button');
+  tab.dataset.category = id;
+  if (symbol) tab.append(icon(symbol));
+  tab.append(element('span', '', name));
+  return tab;
+}
+
+function navButton(node, withIcon, label = node.name) {
+  const button = element('button', 'jump');
+  button.dataset.target = node.id;
+  if (withIcon) button.append(icon(categoryIcons.get(node.name) ?? 'folder'));
+  const amount = element('span', 'amount', String(node.count));
+  amount.setAttribute('aria-hidden', 'true');
+  button.append(element('span', 'label', label), amount);
+  return button;
+}
+
+export function quickLinks(node) {
+  const all = navButton(node, false, '查看全部');
+  all.classList.add('quick-all');
+  all.append(icon('chevron'));
+  return [...node.children.map(child => navButton(child, true)), all];
+}
+
+export function breadcrumbs(scope, root) {
+  const path = [];
+  for (let node = scope; node && node !== root; node = node.parent) {
+    const button = element('button', '', node.parent.name);
+    button.dataset.target = node.parent.id;
+    button.setAttribute('aria-label', `返回${node.parent.name}`);
+    path.unshift(button, icon('chevron'));
+  }
+  return path;
+}
+
+export function setBranch(toggle, open) {
+  const row = toggle.parentElement;
+  row.nextElementSibling.inert = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', `${open ? '收起' : '展开'}${row.querySelector('.label').textContent}`);
+}
+
+export function directory(nodes, expanded, depth = 0) {
   const list = element('ul');
   for (const [index, node] of nodes.entries()) {
     const item = element('li');
     const row = element('div', 'nav-row');
-    const jump = element('button', 'jump');
-    jump.dataset.target = node.id;
-    if (!depth) jump.append(icon(node.symbol));
-    jump.append(element('span', '', node.name));
+    const jump = navButton(node, !depth);
     row.append(jump);
     item.append(row);
     if (node.children.length) {
       const toggle = element('button', 'toggle');
-      const children = directory(node.children, depth + 1);
+      const children = element('div', 'branch');
+      children.append(directory(node.children, expanded, depth + 1));
       children.id = `list-${node.id}`;
       toggle.setAttribute('aria-controls', children.id);
       toggle.append(icon('chevron'));
-      function expand(open) {
-        children.hidden = !open;
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', `${open ? '收起' : '展开'}${node.name}`);
-      }
-      expand(depth > 0 || index === 0);
-      toggle.addEventListener('click', () => expand(children.hidden));
-      jump.addEventListener('click', () => expand(true));
       row.append(toggle);
       item.append(children);
+      setBranch(toggle, expanded.get(node.id) ?? index === 0);
     }
     list.append(item);
   }
@@ -90,7 +131,7 @@ function showIcon(parent, site) {
   parent.prepend(image);
 }
 
-export function suggestion(site, index) {
+export function suggestion(site, index, term) {
   const link = siteAnchor(site, 'suggestion');
   link.id = `match-${index}`;
   link.tabIndex = -1;
@@ -100,12 +141,18 @@ export function suggestion(site, index) {
   badge.setAttribute('aria-hidden', 'true');
   badge.dataset.initial = [...site.name][0].toUpperCase();
   showIcon(badge, site);
-  link.append(badge, element('span', 'site-name', site.name), element('span', 'host', site.hostname), icon('arrow'));
+  const name = element('span', 'site-name', site.name);
+  const start = site.name.toLowerCase().indexOf(term.toLowerCase());
+  if (start >= 0) {
+    const end = start + term.length;
+    name.replaceChildren(site.name.slice(0, start), element('mark', '', site.name.slice(start, end)), site.name.slice(end));
+  }
+  link.append(badge, name, element('span', 'host', site.hostname), icon('arrow'));
   return link;
 }
 
 function siteLink(site, compact) {
-  const link = siteAnchor(site, compact ? 'shortcut' : 'card');
+  const link = siteAnchor(site, compact ? 'card shortcut' : 'card');
   if (!compact && site.layout === 'cover' && site.cover) {
     link.classList.add('cover');
     const image = element('img');
@@ -121,50 +168,27 @@ function siteLink(site, compact) {
   } else showIcon(link, site);
   const copy = element('span', 'copy');
   copy.append(element('span', 'site-name', site.name));
-  if (!compact && site.desc) copy.append(element('span', 'description', site.desc));
-  link.append(copy);
-  if (!compact) link.append(icon('arrow'));
+  if (site.desc) copy.append(element('span', 'description', site.desc));
+  link.append(copy, icon('arrow'));
   return link;
 }
 
-function heading(symbol, label) {
-  const h = element('h2');
-  h.append(icon(symbol), label);
-  return h;
-}
-
-function section(node, path) {
-  const block = element('div', path.length ? 'subgroup' : 'category');
-  block.id = node.id;
-  block.tabIndex = -1;
-  if (!path.length) {
-    block.append(heading(node.symbol, node.name));
-  } else if (node.sites.length) {
-    const h = element('h3');
-    if (path.length === 2) h.append(element('span', '', path[1]), icon('chevron'));
-    h.append(node.name);
-    block.append(h);
-  }
-  if (node.sites.length) {
-    const grid = element('div', 'cards');
-    grid.append(...node.sites.map(site => siteLink(site, false)));
-    block.append(grid);
-  }
-  for (const child of node.children) block.append(section(child, [...path, node.name]));
-  return block;
-}
-
-export function results(nodes, pins) {
+export function results(groups, {compact, depth, groupIds}) {
   const content = document.createDocumentFragment();
-  if (pins.length) {
-    const favorites = element('div');
-    favorites.id = 'favorites';
-    favorites.tabIndex = -1;
-    const links = element('div', 'shortcuts');
-    links.append(...pins.map(site => siteLink(site, true)));
-    favorites.append(heading('star', '常用收藏'), links);
-    content.append(favorites);
+  for (const group of groups) {
+    const {path, sites} = group;
+    const block = element('div', 'subgroup');
+    if (groupIds.has(group)) block.dataset.group = groupIds.get(group);
+    if (groups.length > 1 && path.length > depth) {
+      const heading = element('h3');
+      for (const parent of path.slice(depth, -1)) heading.append(element('span', '', parent), icon('chevron'));
+      heading.append(path.at(-1));
+      block.append(heading);
+    }
+    const grid = element('div', 'cards');
+    grid.append(...sites.map(site => siteLink(site, compact)));
+    block.append(grid);
+    content.append(block);
   }
-  for (const root of nodes) content.append(section(root, []));
   return content;
 }

@@ -28,6 +28,197 @@ async function screenshot(page, name) {
   await page.screenshot({path: path.join(shots, name + '.png'), animations: 'disabled'});
 }
 
+async function checkNavigation(browser, url) {
+  const page = await browser.newPage({viewport:{width:1240,height:620}, reducedMotion:'reduce'});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(3000);
+  const group = (path, n) => ({path, sites:Array.from({length:n}, (_, i) => ({
+    name:`${path.at(-1)} ${i}`, url:`https://example.org/${i}`,
+  }))});
+  const data = [group(['编程开发'], 1), group(['编程开发','Go 语言','文档'], 3), group(['编程开发','Go 语言','开源项目'], 24),
+    group(['编程开发','前端'], 9), group(['在线工具箱','文档'], 4), group(['工具箱'], 12)];
+  data[0].sites[0].pin = 1;
+  await page.route('**/data/navigation.json', route => route.fulfill({json:data}));
+  await page.goto(url);
+  const tab = name => page.locator('#primary').getByRole('button', {name, exact:true});
+  const side = name => page.locator('#sidebar').getByRole('button', {name, exact:true});
+  const menu = page.locator('#quick-panel');
+  const current = page.locator('#sidebar [aria-current]');
+  const cards = page.locator('.card');
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  const title = () => page.locator('#heading').textContent();
+  const atGroup = async i => page.locator('.subgroup').nth(i).evaluate(group => {
+    window.scrollBy(0, group.getBoundingClientRect().top - 86);
+  });
+  const active = async name => {
+    await page.waitForFunction(name => document.querySelector('#sidebar [aria-current] .label')?.textContent === name, name);
+    assert.equal(await current.count(), 1);
+  };
+  await tab('编程开发').waitFor();
+  assert.ok(await page.locator('#tab-indicator').isVisible(), '共用一个可滑动的分类指示条');
+  await tab('编程开发').hover();
+  await tab('工具箱').hover();
+  await page.waitForTimeout(390);
+  assert.ok(await menu.isHidden(), '路过分类不弹出菜单');
+  await tab('编程开发').hover();
+  await menu.waitFor();
+  assert.equal(await title(), '常用收藏', '悬停不会切换分类');
+  assert.deepEqual(await menu.locator('.amount').allTextContents(), ['27','9','37']);
+  const adjacent = await tab('在线工具箱').boundingBox();
+  await page.mouse.move(adjacent.x + 2, adjacent.height - 3);
+  await page.mouse.move(adjacent.x + 2, adjacent.height + 15);
+  assert.ok(await menu.isVisible(), '斜向移动到快选时，经过相邻标签不应立即关闭菜单');
+  await menu.getByText('Go 语言', {exact:true}).click();
+  assert.ok(await menu.isHidden());
+  assert.equal(await cards.count(), 27);
+  const line = await page.locator('#tab-indicator').boundingBox();
+  const selected = await tab('编程开发').boundingBox();
+  assert.ok(Math.abs(line.x - selected.x) < 2 && Math.abs(line.width - selected.width) < 2);
+  await side('开源项目').click();
+  assert.equal(await cards.count(), 24);
+  assert.deepEqual(await page.locator('#breadcrumbs button').allTextContents(), ['编程开发','Go 语言']);
+  await side('收起Go 语言').click();
+  await page.evaluate(() => window.scrollTo(0, 240));
+  await tab('在线工具箱').click();
+  await side('文档').click();
+  await tab('编程开发').click();
+  assert.equal(await title(), '开源项目');
+  assert.equal(await scrollY(), 240, '跨大类恢复正文滚动位置');
+  assert.ok(await side('展开Go 语言').isVisible(), '记住手动折叠的目录');
+  await page.locator('#breadcrumbs button').last().click();
+  assert.equal(await title(), 'Go 语言');
+  assert.equal(await cards.count(), 27);
+  assert.equal(await scrollY(), 0);
+  await page.locator('#breadcrumbs button').click();
+  assert.equal(await cards.count(), 37, '上一级包含大类直属网址');
+  assert.equal(await page.locator('#category-home .amount').textContent(), '37');
+  await side('前端').click();
+  await tab('编程开发').click();
+  assert.equal(await cards.count(), 37, '点击当前大类回到全部');
+  await tab('在线工具箱').click();
+  assert.equal(await title(), '文档');
+  await tab('编程开发').press('ArrowDown');
+  await menu.waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await menu.isHidden());
+  assert.equal(await title(), '文档');
+  await tab('编程开发').hover();
+  await menu.getByText('查看全部', {exact:true}).click();
+  assert.equal(await cards.count(), 37);
+  console.log('✓ 顶部指示条、悬停直达、键盘、跨分类记忆及面包屑');
+
+  if (await side('展开Go 语言').isVisible()) await side('展开Go 语言').click();
+  await atGroup(2);
+  await active('开源项目');
+  assert.equal(await cards.count(), 37, '随滚动高亮不能修改筛选范围');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await active('前端');
+  const width = async () => (await page.locator('.content').boundingBox()).width;
+  const before = await width();
+  await side('收起侧栏').click();
+  assert.ok(await width() > before + 100);
+  await tab('工具箱').click();
+  await tab('编程开发').click();
+  assert.ok(await page.locator('#sidebar').isHidden(), '整栏折叠状态按大类保留');
+  await page.getByRole('button', {name:'展开侧栏'}).click();
+  assert.equal(await width(), before);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY < 2), '重排后仍停留在正在浏览的最后一组');
+  await side('文档').click();
+  await page.locator('#category-home').click();
+  assert.equal(await cards.count(), 37);
+  await tab('更多分类').click();
+  await tab('全部网址').click();
+  assert.equal(await cards.count(), 53);
+  await atGroup(4);
+  await active('文档');
+  assert.match(await current.locator('xpath=ancestor::li[last()]').innerText(), /在线工具/);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await active('工具箱');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await active('全部网址');
+  await page.setViewportSize({width:1240, height:1060});
+  const seen = await page.evaluate(async () => {
+    const names = new Set();
+    for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 32) {
+      window.scrollTo(0, y);
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const id = document.querySelector('#sidebar [aria-current]')?.dataset.target;
+      names.add(id);
+    }
+    return [...document.querySelectorAll('.subgroup')].filter(b => !names.has(b.dataset.group)).map(b => b.querySelector('h3').innerText);
+  });
+  assert.deepEqual(seen, [], '大屏缓慢滚到底部时，不能略过倒数第二、三组');
+  await page.setViewportSize({width:1240, height:620});
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('combobox').fill('开源');
+  assert.ok(await page.locator('#sidebar').isHidden());
+  await page.getByRole('button',{name:'清除输入'}).click();
+  await active('全部网址');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:1100, height:285});
+  await page.evaluate(() => window.scrollTo(0, 120));
+  await page.waitForFunction(() => !document.getAnimations().length);
+  const directoryScroll = page.locator('#branches');
+  const sideY = await directoryScroll.evaluate(el => {
+    el.scrollTop = el.scrollHeight;
+    return el.scrollTop;
+  });
+  assert.ok(sideY > 50);
+  assert.ok((await side('收起侧栏').boundingBox()).y >= (await page.locator('.masthead').boundingBox()).height, '长目录仍能随时收起侧栏');
+  await side('展开在线工具箱').click();
+  await page.waitForFunction(() => !document.getAnimations().length);
+  assert.ok(await directoryScroll.evaluate(el => el.scrollTop) >= sideY - 1, '手动展开较远的目录，不应跳回当前高亮行');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.setViewportSize({width:320, height:640});
+  await page.getByRole('button',{name:'打开分类目录'}).click();
+  await side('开源项目').click();
+  assert.equal(await page.locator('#breadcrumbs button').count(), 3);
+  assert.ok(await page.locator('#breadcrumbs').evaluate(el => el.clientHeight < 32), '手机上的上级路径只占一行');
+  await tab('编程开发').click();
+  await page.getByRole('button',{name:'打开分类目录'}).click();
+  await side('开源项目').click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('#breadcrumbs button').last().click();
+  assert.equal(await title(), 'Go 语言');
+  assert.equal(await cards.count(), 27);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:1240,height:620});
+  await page.waitForFunction(() => !document.getAnimations().length);
+  const moving = await page.locator('#tabs').evaluate(tabs => {
+    [...tabs.children].find(tab => tab.innerText === '在线工具箱').click();
+    return document.querySelector('#tab-indicator').getAnimations().map(anim => anim.transitionProperty);
+  });
+  assert.ok(moving.includes('transform') && moving.includes('width'), '同一条指示线应平移并改变宽度');
+  await page.reload();
+  await page.locator('.shortcut').waitFor();
+  assert.equal(await title(), '常用收藏', '每次重新打开页面仍从常用开始');
+  const phone = await browser.newPage({viewport:{width:320,height:640},isMobile:true,hasTouch:true});
+  phone.setDefaultTimeout(3000);
+  await phone.route('**/data/navigation.json', route => route.fulfill({json:data}));
+  await phone.goto(url);
+  await phone.locator('#more').tap();
+  await phone.locator('[data-category="all"]').tap();
+  await phone.locator('#menu').tap();
+  await phone.getByRole('button',{name:'开源项目',exact:true}).tap();
+  const path = phone.locator('#breadcrumbs');
+  assert.ok(await path.evaluate(el => el.clientHeight < 32 && el.scrollWidth <= el.clientWidth), '触屏窄屏三级路径不换行或溢出');
+  await path.getByRole('button',{name:'返回编程开发'}).tap();
+  assert.equal(await phone.locator('.card').count(), 37);
+  const phoneTab = name => phone.locator('#primary').getByRole('button', {name, exact:true});
+  await phoneTab('编程开发').tap();
+  await phone.evaluate(() => window.scrollTo(0, 505));
+  await phoneTab('更多分类').tap();
+  await phoneTab('在线工具箱').tap();
+  await phoneTab('编程开发').tap();
+  assert.equal(await phone.evaluate(() => window.scrollY), 505, '手机从更多分类切换时保留原位置');
+  await phone.close();
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('✓ 大类/全站滚动跟随、同名分组、收起侧栏、手机路径和搜索隔离');
+}
+
 async function check(browser, url) {
   const errors = [];
   const page = await browser.newPage({viewport:{width:1440, height:936}, colorScheme:'light', reducedMotion:'reduce'});
@@ -40,7 +231,11 @@ async function check(browser, url) {
   const options = page.getByRole('option');
   const list = page.getByRole('listbox');
   const cards = page.locator('.card');
-  const pins = page.locator('.shortcut');
+  const pins = page.locator('.shortcut .site-name');
+  const more = button('更多分类');
+  const showAll = async () => { await more.click(); await button('全部网址').click(); };
+  const panel = page.locator('#sidebar');
+  const color = () => page.locator('.brand span').evaluate(el => getComputedStyle(el).color);
   const bingRequests = [];
   // 连新标签的第一次请求也在本地拦截，不把测试词发到公网。
   await page.context().route('https://www.bing.com/**', route => {
@@ -53,7 +248,9 @@ async function check(browser, url) {
   const response = await page.goto(url);
   assert.equal(response.status(), 200, '子路径入口必须存在');
   await page.locator('#results[aria-busy="false"]').waitFor();
-  assert.equal(await cards.count(), sites.length);
+  const pinned = sites.filter(s => s.pin);
+  assert.equal(await cards.count(), pinned.length || sites.length, '默认只显示置顶；没有置顶时显示全部');
+  assert.ok(await panel.isHidden(), '常用收藏不占用侧栏');
   assert.deepEqual(await pins.allTextContents(), sites.filter(s => s.pin).sort((a,b) => a.pin - b.pin).map(s => s.name));
   assert.ok(await cards.evaluateAll(links => links.every(a => a.target === '_blank' && a.relList.contains('noopener'))));
   assert.equal(await button('站内').count(), 0, '不再切换搜索模式');
@@ -62,6 +259,23 @@ async function check(browser, url) {
   assert.equal(await search.getAttribute('aria-expanded'), 'false');
   await noOverflow();
   await screenshot(page, 'desktop');
+  const blue = await color();
+  await button('青绿').click();
+  const jade = await color();
+  assert.notEqual(blue, jade);
+  await screenshot(page, 'jade');
+  await button('列表视图').click();
+  assert.equal(await button('列表视图').getAttribute('aria-pressed'), 'true');
+  assert.equal(await cards.count(), pinned.length || sites.length);
+  await screenshot(page, 'list');
+  await button('卡片视图').click();
+  await showAll();
+  assert.equal(await cards.count(), sites.length, '更多中仍能浏览整个清单');
+  await page.evaluate(() => window.scrollTo(0, 94));
+  await page.keyboard.press('/');
+  const masthead = await page.locator('.masthead').boundingBox();
+  assert.ok((await search.boundingBox()).y >= masthead.y + masthead.height, '快捷键聚焦后不能被吸顶导航挡住');
+  await search.press('Escape');
   if (shots && sites.length) {
     await search.fill('git');
     await screenshot(page, 'search');
@@ -85,6 +299,7 @@ async function check(browser, url) {
   await page.reload();
   await page.locator('#results[aria-busy="false"]').waitFor();
   await button('切换到浅色模式').waitFor();
+  assert.equal(await button('青绿').getAttribute('aria-pressed'), 'true');
   await screenshot(page, 'dark');
   if (shots && sites.length) {
     await search.fill('Go');
@@ -92,11 +307,22 @@ async function check(browser, url) {
     await button('清除输入').click();
   }
   await button('切换到浅色模式').click();
-  for (const [width, columns] of [[1440,3],[1024,2],[768,2],[390,1],[320,1]]) {
+  assert.equal(await color(), jade, '明暗切换不覆盖配色');
+  await button('湖蓝').click();
+  assert.equal(await color(), blue);
+  await button('私人').click();
+  assert.equal(await cards.count(), 0, '私人占位页不能显示公开收藏');
+  await page.getByText('私人收藏尚未启用').waitFor();
+  await page.locator('.brand').click();
+  await page.locator('#results[aria-busy="false"]').waitFor();
+  for (const [width, columns] of [[1440,4],[1024,4],[768,4],[390,2],[320,2]]) {
     await page.setViewportSize({width, height:936});
     await noOverflow();
     const header = await page.locator('.hero').boundingBox();
-    assert.ok(header.height <= (width > 900 ? 96 : 112), `${width}px 下的搜索区应紧凑`);
+    assert.ok(header.height <= 108, `${width}px 下的搜索区应紧凑`);
+    assert.ok((await more.boundingBox()).y < header.y, '分类在搜索上方');
+    const form = await page.locator('.search').boundingBox();
+    assert.ok(Math.abs(form.x + form.width / 2 - width / 2) < 2, '搜索栏居中');
     const input = await search.boundingBox();
     const submit = await bing.boundingBox();
     assert.ok(input.width >= 100 && input.x + input.width <= submit.x && submit.y < input.y + input.height && submit.y + submit.height > input.y);
@@ -120,21 +346,39 @@ async function check(browser, url) {
   await page.route('**/data/navigation.json', respond);
   await page.reload();
   await cards.first().waitFor();
-  await search.fill('goldmark');
+  await button('开发').click();
+  assert.equal(await cards.count(), 2);
   await button('打开分类目录').click();
   await page.keyboard.press('Escape');
-  assert.equal(await search.inputValue(), 'goldmark');
   await page.locator('dialog').waitFor({state:'hidden'});
+  await search.fill('goldmark');
+  await more.click();
+  await page.keyboard.press('Escape');
+  assert.equal(await search.inputValue(), 'goldmark');
+  await button('清除输入').click();
   await button('打开分类目录').click();
   await screenshot(page, 'drawer');
-  await button('收起开发').click();
-  assert.equal(await button('Go').count(), 0);
-  await button('展开开发').click();
+  await button('收起Go').click();
+  assert.equal(await button('开源项目').count(), 0);
+  await button('展开Go').click();
   await button('开源项目').click();
   assert.equal(await page.locator('dialog[open]').count(), 0);
+  assert.equal(await cards.count(), 1);
   assert.ok(await page.locator('main :focus').textContent().then(t => t.includes('开源项目')));
   await page.setViewportSize({width:1440,height:936});
-  await button('全部网址').click();
+  await search.fill('hl');
+  assert.equal(await cards.first().innerText(), 'HLTV', '子分类下搜索仍跨一级分类');
+  await button('清除输入').click();
+  assert.equal(await cards.count(), 1);
+  assert.match(await cards.first().innerText(), /goldmark/);
+  await button('开发').click();
+  assert.ok(await panel.isVisible());
+  await button('工具').click();
+  assert.equal(await cards.first().innerText(), '纯文字');
+  await button('游戏').click();
+  assert.ok(await panel.isHidden());
+  assert.equal(await cards.count(), 1);
+  await showAll();
   await page.keyboard.press('/');
   await page.keyboard.type('goldmark');
   assert.equal(await search.inputValue(), 'goldmark');
@@ -178,9 +422,11 @@ async function check(browser, url) {
   await page.keyboard.press('Escape');
   assert.equal(await search.inputValue(), '');
   await search.fill('hl');
+  await button('开发').click();
   await button('Go').click();
   assert.equal(await search.inputValue(), '');
-  assert.equal(await cards.count(), 3);
+  assert.equal(await cards.count(), 1);
+  await showAll();
   console.log('✓ 目录收起、展开、定位、手机弹层、键盘、跨字段搜索');
 
   const firstURL = fixture[0].sites[0].url;
@@ -245,7 +491,9 @@ async function check(browser, url) {
   await phone.route('**/data/navigation.json', respond);
   await phone.goto(url);
   await phone.locator('.shortcut').first().waitFor();
-  assert.deepEqual(await phone.locator('.shortcut').allTextContents(), ['goldmark']);
+  assert.deepEqual(await phone.locator('.shortcut .site-name').allTextContents(), ['goldmark']);
+  await phone.getByRole('button', {name:'切换到青绿'}).tap();
+  await phone.getByRole('button', {name:'切换到湖蓝'}).waitFor();
   assert.equal(await phone.locator('html').getAttribute('data-theme'), 'dark');
   await phone.getByRole('combobox').fill('gold');
   await openSite(phone, () => phone.getByRole('option').tap());
@@ -257,11 +505,57 @@ async function check(browser, url) {
   for (const client of [page, phone]) {
     await client.reload();
     await client.locator('#results[aria-busy="false"]').waitFor();
-    assert.deepEqual(await client.locator('.shortcut').allTextContents(), ['新收藏','goldmark']);
+    assert.deepEqual(await client.locator('.shortcut .site-name').allTextContents(), ['新收藏','goldmark']);
+    await client.getByRole('button',{name:'更多分类'}).click();
+    await client.getByRole('button',{name:'全部网址'}).click();
     assert.equal(await client.locator('.card').count(), 4);
   }
   await phone.close();
   console.log('✓ 独立桌面和手机上下文刷新相同清单、系统主题响应');
+
+  // 无置顶、一级直属网址、同名子分类、超出顶栏的分类都必须可达。
+  body = JSON.stringify([
+    {path:['运维'],sites:[{name:'控制台',url:'https://example.org/console'}]},
+    {path:['运维','工具'],sites:[{name:'远程工具',url:'https://example.org/work'}]},
+    ...Array.from({length:10},(_,i)=>({path:['分类'+i,'工具'],sites:[{name:'测试'+i,url:`https://example.org/${i}`}]})),
+  ]);
+  await page.reload();
+  await page.locator('#results[aria-busy="false"]').waitFor();
+  assert.equal(await cards.count(), 12);
+  await page.locator('#primary').getByRole('button', {name:'运维',exact:true}).click();
+  assert.deepEqual(await cards.locator('.site-name').allTextContents(), ['控制台','远程工具']);
+  await more.click();
+  await button('分类9').click();
+  assert.equal(await cards.first().innerText(), '测试9');
+  await noOverflow();
+  await page.setViewportSize({width:1280,height:800});
+  await button('工具').click();
+  assert.equal(await cards.count(), 1);
+  const searchWidth = () => page.locator('.search').evaluate(form => form.getBoundingClientRect().width);
+  const restWidth = await searchWidth();
+  await search.focus();
+  assert.equal(await searchWidth(), restWidth, '减少动态效果时搜索栏不变宽');
+  await search.blur();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await search.focus();
+  await page.waitForFunction(width => document.querySelector('.search').getBoundingClientRect().width > width + 20, restWidth);
+  await search.fill('工具');
+  assert.equal(await options.count(), 5);
+  await search.press('ArrowDown');
+  await button('青绿').click();
+  assert.ok(await list.isVisible(), '切换配色不打断正在看的联想');
+  assert.equal(await options.first().getAttribute('aria-selected'), 'true');
+  assert.equal(await search.inputValue(), '工具');
+  await page.setViewportSize({width:320,height:720});
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await noOverflow();
+  await button('查看全部 11 个站内结果').click();
+  assert.equal(await cards.count(), 11);
+  assert.ok(await list.isHidden());
+  await button('清除输入').click();
+  assert.equal(await cards.first().innerText(), '测试9');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  console.log('✓ 无置顶回退、一级直属网址、更多分类、搜索动效与全部匹配');
 
   body = '{';
   await page.reload();
@@ -283,16 +577,17 @@ async function check(browser, url) {
   await page.setViewportSize({width:320,height:640});
   await page.reload();
   await cards.first().waitFor();
+  assert.equal(await pins.first().textContent(), '<b>文本</b>');
+  await showAll();
   await page.locator('.card img').waitFor({state:'detached'});
   assert.equal(await cards.count(), 2);
-  assert.equal(await pins.first().textContent(), '<b>文本</b>');
   await search.fill(longName);
   await options.locator('img').waitFor({state:'detached'});
   assert.equal(await options.count(), 2, '失效或缺少图标不影响网址直达');
   assert.equal(await list.locator('b').count(), 0);
   assert.ok(await list.evaluate(el => el.scrollWidth <= el.clientWidth));
   await noOverflow();
-  await button('打开分类目录').click();
+  await more.click();
   await noOverflow();
   await page.keyboard.press('Escape');
   body = JSON.stringify([{path:['图'],layout:'cover',sites:[
@@ -301,14 +596,15 @@ async function check(browser, url) {
   ]}]);
   await page.route('**/covers/test.png',route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDvC0AAAAABJRU5ErkJggg==','base64')}));
   await page.reload();
+  assert.equal(await page.locator('.shortcut img').getAttribute('src'),'./icons/go.svg');
+  await button('图').click();
   await page.locator('.card.cover img').first().waitFor();
   await page.locator('.card:not(.cover) img[src$="go.svg"]').waitFor();
-  assert.equal(await page.locator('.shortcut img').getAttribute('src'),'./icons/go.svg');
   await search.fill('样例');
   await page.locator('.card.cover img').waitFor();
   await noOverflow();
   await page.setViewportSize({width:1440,height:936});
-  // 只在配置过正式 Worker 根地址后才提供入口；手机复用同一侧栏。
+  // 只在配置过正式 Worker 根地址后才提供入口；手机复用同一菜单。
   const link = page.locator('#admin-link');
   const html = await readFile(path.join(root, 'index.html'), 'utf8');
   for (const [address, enabled] of [
@@ -320,11 +616,13 @@ async function check(browser, url) {
       body:html.replace(/data-admin-origin="[^"]*"/, 'data-admin-origin="'+address+'"')}), {times:1});
     await page.goto(url);
     await page.locator('#results[aria-busy="false"]').waitFor();
+    await more.click();
     assert.equal(await link.isVisible(), enabled, '管理入口: '+address);
     if (enabled) {
       assert.equal(await link.evaluate(a=>a.href), address+'/');
+      await page.keyboard.press('Escape');
       await page.setViewportSize({width:320,height:640});
-      await button('打开分类目录').click();
+      await more.click();
       await page.getByRole('link',{name:'管理',exact:true}).waitFor();
       assert.equal(await page.locator('.return-blog').getAttribute('href'),'https://goxny.top/');
       await noOverflow();
@@ -342,7 +640,9 @@ async function check(browser, url) {
   let browser;
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
-    await check(browser, `http://127.0.0.1:${server.address().port}/nav/`);
+    const url = `http://127.0.0.1:${server.address().port}/nav/`;
+    await checkNavigation(browser, url);
+    await check(browser, url);
   } finally {
     await browser?.close();
     server.close();

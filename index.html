@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="GoXny 的个人网址导航，收录编程开发、学习资源、在线工具、镜像下载和游戏娱乐网站。">
   <title>网址导航 · GoXny Nav</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/butterfly.svg">
+  <link rel="icon" type="image/svg+xml" href="./assets/butterfly-blue.svg">
   <script>
     if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
     try {
@@ -14,60 +14,91 @@
         document.documentElement.dataset.theme = preference;
         document.documentElement.dataset.manual = '';
       }
+      if (localStorage.getItem('goxny-nav-palette') === 'jade') document.documentElement.dataset.palette = 'jade';
+      if (localStorage.getItem('goxny-nav-view') === 'list') document.documentElement.dataset.view = 'list';
     } catch { /* 禁用本地存储时仍可使用系统主题。 */ }
   </script>
   <link rel="stylesheet" href="./css/nav.css">
   <script type="module" src="./js/app.mjs"></script>
 </head>
 <body>
-  <div id="rail">
-    <aside id="sidebar">
-      <div class="sidebar-head">
-        <a class="brand" href="./" aria-label="GoXny Nav 首页">
-          <img src="./assets/butterfly.svg" alt="" width="41" height="36">GoXny <span>Nav</span>
-        </a>
-        <button id="dismiss" class="icon-button" aria-label="关闭分类目录" autofocus>
-          <svg aria-hidden="true"><use href="./assets/ui.svg#close"/></svg>
+  <header class="masthead">
+    <div class="topbar">
+      <a class="brand" href="./" aria-label="GoXny Nav 首页">
+        <img src="./assets/butterfly-blue.svg" alt="" width="34" height="34"><strong>GoXny <span>Nav</span></strong>
+      </a>
+      <nav id="primary" aria-label="一级分类">
+        <div id="tabs"></div>
+        <div id="quick-panel" role="group" hidden></div>
+        <div class="indicator-track" aria-hidden="true"><span id="tab-indicator" hidden></span></div>
+        <div class="overflow">
+          <button id="more" aria-label="更多分类" aria-expanded="false" aria-controls="more-panel">
+            更多<svg aria-hidden="true"><use href="./assets/ui.svg#chevron"/></svg>
+          </button>
+          <div id="more-panel" hidden>
+            <div id="extra"></div>
+            <button data-category="all" hidden><svg aria-hidden="true"><use href="./assets/ui.svg#grid"/></svg>全部网址</button>
+            <a id="admin-link" data-admin-origin="" hidden target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true"><use href="./assets/ui.svg#tools"/></svg>管理
+              <svg class="arrow" aria-hidden="true"><use href="./assets/ui.svg#arrow"/></svg>
+            </a>
+            <a class="return-blog" href="https://goxny.top/">
+              <svg aria-hidden="true"><use href="./assets/ui.svg#globe"/></svg>返回博客
+              <svg class="arrow" aria-hidden="true"><use href="./assets/ui.svg#arrow"/></svg>
+            </a>
+          </div>
+        </div>
+      </nav>
+      <div class="appearance">
+        <div class="palette" role="group" aria-label="主页配色">
+          <button data-color="lake" aria-label="湖蓝" title="湖蓝" aria-pressed="true"></button>
+          <button data-color="jade" aria-label="青绿" title="青绿" aria-pressed="false"></button>
+        </div>
+        <button id="swap" class="icon-button" aria-label="切换到青绿"></button>
+        <button id="theme" class="icon-button" aria-label="切换到深色模式">
+          <svg aria-hidden="true"><use href="./assets/ui.svg#moon"/></svg>
         </button>
       </div>
-      <nav aria-label="网址导航">
-        <div class="primary">
-          <button class="jump" data-target="top" aria-current="location">
-            <svg aria-hidden="true"><use href="./assets/ui.svg#grid"/></svg>全部网址
-          </button>
-          <button class="jump" data-target="favorites" hidden>
-            <svg aria-hidden="true"><use href="./assets/ui.svg#star"/></svg>常用收藏
-          </button>
-        </div>
-        <p class="directory-label">分类目录</p>
-        <div id="directory"></div>
-      </nav>
-      <a id="admin-link" class="jump" data-admin-origin="" hidden target="_blank" rel="noopener noreferrer">
-        <svg aria-hidden="true"><use href="./assets/ui.svg#tools"/></svg>管理
-        <svg class="arrow" aria-hidden="true"><use href="./assets/ui.svg#arrow"/></svg>
-      </a>
-      <a class="return-blog" href="https://goxny.top/">
-        <svg aria-hidden="true"><use href="./assets/ui.svg#globe"/></svg>返回博客
-        <svg class="arrow" aria-hidden="true"><use href="./assets/ui.svg#arrow"/></svg>
-      </a>
-    </aside>
-  </div>
+    </div>
+  </header>
   <dialog id="drawer" aria-label="分类目录"></dialog>
 
   <main id="top" tabindex="-1">
-    <header class="hero">
-      <div class="mobile-bar">
-        <button id="menu" class="icon-button" aria-label="打开分类目录" aria-haspopup="dialog" aria-controls="drawer">
-          <svg aria-hidden="true"><use href="./assets/ui.svg#menu"/></svg>
-        </button>
-        <a class="brand" href="./" aria-label="GoXny Nav 首页">
-          <img src="./assets/butterfly.svg" alt="" width="30" height="26">GoXny <span>Nav</span>
-        </a>
-      </div>
-      <button id="theme" class="icon-button" aria-label="切换到深色模式">
-        <svg aria-hidden="true"><use href="./assets/ui.svg#moon"/></svg>
-      </button>
-      <h1 class="sr-only">网址导航</h1>
+    <h1 class="sr-only">网址导航</h1>
+    <div class="hero">
+      <svg class="lake" aria-hidden="true" viewBox="0 0 1040 112" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".8" stop-color="var(--mist)"/><stop offset="1" stop-color="var(--water)"/></linearGradient>
+          <radialGradient id="glow"><stop stop-color="var(--glow)"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+          <path id="pines" d="M0 0V-8l2-9 2 9 2-15 3 17 2-6 2 7 4-21 3 15 2-5 3 11 2-14 2 7 2-15 4 20 2-4 1 6 3-15 2 9 2-14 4 18 2-6 2 5 3-13 2 8 2-10 3 13 3-17 3 16 2-7 3 12 3-17 3 18v8z"/>
+          <g id="shore">
+            <path d="M0 63L74 76 155 83 254 93H0Z" fill="var(--hill4)"/>
+            <g fill="var(--hill4)" transform="translate(0 65) skewY(8) scale(.96 .55)"><use href="#pines"/><use href="#pines" x="79"/></g>
+            <path d="M0 71L81 86 180 98 89 102H0Z" fill="var(--hill5)"/>
+            <g fill="var(--hill5)" transform="translate(0 74) skewY(10) scale(.71 .76)"><use href="#pines"/><use href="#pines" x="79"/></g>
+            <path d="M0 82L74 100 145 107 96 112H0Z" fill="var(--hill6)"/>
+            <use href="#pines" fill="var(--hill6)" transform="translate(0 87) skewY(10)"/>
+          </g>
+        </defs>
+        <rect width="1040" height="112" fill="url(#sky)"/>
+        <ellipse cx="856" cy="40" rx="128" ry="70" fill="url(#glow)"/>
+        <circle cx="856" cy="40" r="19" fill="var(--sun)"/>
+        <g class="clouds" opacity=".58" fill="var(--cloud)">
+          <path d="M39 33q11-5 35-4 23-12 49-4 21 0 25 5l43 3zM208 22q9-5 26-4 20-10 44 0l33 4zm547 15q10-4 28-3 23-8 39-1l41 4zm121-16q27-2 29-3 30-10 59-.2l37 3z"/>
+          <path d="M4 41q78-4 118 0zm129-12q20-3 44 .3zm582 16q48-4 118 .5zm125-17q26-3 55 .5z"/>
+        </g>
+        <path class="birds" d="M186 37q5 0 6 3 1-3 6-2m9-9q3 0 4 2 2-2 4-1m5 4q2 0 3 2 1-2 3-1M793 26q4 0 5 3 1-3 5-2m-25-6q2 0 3 2 1-2 3-1" stroke="var(--bird)" stroke-width=".8" fill="none"/>
+        <path fill="var(--hill1)" d="M0 42l33-7 18 6 21 6 21-4 28 12 26-9 13 5 32-4 35 12 35-8 38 7 24-3 47 14 42-9 62 10 58-8 79 3L706 58l24-9 43 13 32-13 17-4 21 7 43-13 30 13 28-18 21 6 31-8 25 12 19-9V87H0Z"/>
+        <path fill="var(--hill2)" d="M0 53l43-11 23 9 21-7 17 5 32 10 20-2 37 9 28-11 26 8 17-1 29 12 37-6 58 15 65-7 61 10 64-10 59 6 51-13 20 5 33-13 46 9 12-4 33-7 20 5 35-10 11 2 26-13 38 11 16-6 26-6 36 4V87H0Z"/>
+        <path fill="var(--hill3)" d="M0 50l17-3 19 9 42-1 31 14 42-5 23 9 16-3 26 6 23-3 40 10 37-2 54 5H635l66-7 39 3 40-10 15 3 60-8 19 4 19-4 25-12 22 5 32-8 12 3 19-6 37 4V87H0Z"/>
+        <path fill="var(--hill2)" opacity=".43" d="M0 87h342l-89 6-87 1-83 8H0zm1040 0H675l113 5 99 1 76 10h77Z"/>
+        <use href="#shore"/><use href="#shore" transform="translate(1040 0) scale(-1 1)"/>
+        <path stroke="var(--cloud)" stroke-width="1" opacity=".78" d="M177 99h78m46-7h106m186 5h148m-612 7h86m51 0h84m136 3h190m71-6h111m-46-6h97m-699 1h27m622 11h36"/>
+        <g class="sail">
+          <path fill="var(--hill6)" d="M779 94h18l-4 3h-11z"/><path fill="#fffefa" d="M787 77v16h-7z"/><path fill="#ee9861" d="M789 80v13h6z"/>
+          <path d="M784 100h9l-7 2 5 1" stroke="var(--hill3)" fill="none" stroke-width="1"/>
+        </g>
+      </svg>
       <form class="search" role="search" autocomplete="off">
         <div class="search-field">
           <label for="query" aria-hidden="true">
@@ -85,20 +116,64 @@
           </button>
         </div>
         <div id="suggestions" hidden>
-          <div class="suggestion-head" aria-hidden="true">我的导航<span>↑↓ 选择　↵ 打开　Esc 收起</span></div>
           <div id="matches" role="listbox" aria-label="我的导航"></div>
+          <button id="show-results" type="button" hidden><span></span><svg aria-hidden="true"><use href="./assets/ui.svg#chevron"/></svg></button>
         </div>
       </form>
-    </header>
-    <div class="content">
-      <p id="notice" role="status" hidden></p>
-      <div id="results" aria-busy="true"></div>
-      <div id="message" class="message" role="status">
-        <p id="message-text">正在加载网址…</p>
-        <button id="action" hidden></button>
+    </div>
+    <div class="workspace">
+      <div id="rail" hidden>
+        <button id="expand-rail" class="icon-button" aria-label="展开侧栏" title="展开侧栏" aria-controls="sidebar">
+          <svg aria-hidden="true"><use href="./assets/ui.svg#panel"/></svg>
+        </button>
+        <aside id="sidebar">
+          <div class="sidebar-head">
+            <strong id="category-name"></strong>
+            <button id="collapse-rail" class="icon-button" aria-label="收起侧栏" title="收起侧栏" aria-controls="sidebar">
+              <svg aria-hidden="true"><use href="./assets/ui.svg#panel"/></svg>
+            </button>
+            <button id="dismiss" class="icon-button" aria-label="关闭分类目录" autofocus>
+              <svg aria-hidden="true"><use href="./assets/ui.svg#close"/></svg>
+            </button>
+          </div>
+          <nav id="directory" aria-label="子分类">
+            <button id="category-home" class="jump">
+              <svg aria-hidden="true"><use href="./assets/ui.svg#grid"/></svg>
+              <span class="label">全部网址</span><span class="amount" aria-hidden="true"></span>
+            </button>
+            <div id="branches"></div>
+          </nav>
+        </aside>
       </div>
-      <p id="count" class="sr-only" role="status"></p>
-      <noscript>请启用 JavaScript 以读取网址清单。</noscript>
+      <section class="content" aria-labelledby="heading">
+        <div class="content-head" hidden>
+          <button id="menu" class="icon-button" aria-label="打开分类目录" aria-haspopup="dialog" aria-controls="drawer">
+            <svg aria-hidden="true"><use href="./assets/ui.svg#list"/></svg>
+          </button>
+          <svg id="star" aria-hidden="true" hidden><use href="./assets/ui.svg#star"/></svg>
+          <div class="location">
+            <nav id="breadcrumbs" aria-label="分类路径" hidden></nav>
+            <h2 id="heading" tabindex="-1"></h2><span id="total"></span>
+          </div>
+          <div class="views" role="group" aria-label="网址显示方式">
+            <button class="icon-button" data-layout="grid" title="卡片视图" aria-label="卡片视图"><svg aria-hidden="true"><use href="./assets/ui.svg#grid"/></svg></button>
+            <button class="icon-button" data-layout="list" title="列表视图" aria-label="列表视图"><svg aria-hidden="true"><use href="./assets/ui.svg#list"/></svg></button>
+          </div>
+        </div>
+        <div id="locked" class="message" hidden>
+          <svg aria-hidden="true"><use href="./assets/ui.svg#lock"/></svg>
+          <h2>私人收藏尚未启用</h2>
+          <p>当前清单是公开的，请勿添加私人网址。</p>
+        </div>
+        <p id="notice" role="status" hidden></p>
+        <div id="results" aria-busy="true"></div>
+        <div id="message" class="message" role="status">
+          <p id="message-text">正在加载网址…</p>
+          <button id="action" hidden></button>
+        </div>
+        <p id="count" class="sr-only" role="status"></p>
+        <noscript>请启用 JavaScript 以读取网址清单。</noscript>
+      </section>
     </div>
     <button id="back" class="icon-button" aria-label="返回顶部" hidden>
       <svg aria-hidden="true"><use href="./assets/ui.svg#up"/></svg>
